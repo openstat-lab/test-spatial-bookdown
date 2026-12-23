@@ -1,0 +1,16 @@
+---
+title: "空间计量经济学：GeoDa 与 R 实践"
+author: "Spatial Statistics GRP（教学审阅版）"
+site: bookdown::bookdown_site
+lang: zh-CN
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=TRUE, warning=FALSE, message=FALSE)
+```
+
+# 前言 {-}
+
+本阶段交付**第一章 GeoDa 软件界面与基础操作**。图片、功能说明据团队提供的 GeoDa 1.22.1 LaTeX 资料整理；不需要 Columbus 数据即可阅读与构建。后续章节可继续扩展为 GeoDa 操作 + R 复现。
+
+**阅读建议**：先打开 GeoDa，再对照第一章图片和验收任务逐项操作。
