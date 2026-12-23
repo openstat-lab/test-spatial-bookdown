@@ -1,0 +1,36 @@
+# 全局空间自相关：Moran's I {#moran}
+
+## 实操目标
+
+用 R 计算全局 Moran's I、置换检验与 Moran 散点图，并在 GeoDa 中复核。
+
+\begin{equation}
+I=\frac{n}{S_0}\frac{\sum_i\sum_j w_{ij}(x_i-\bar{x})(x_j-\bar{x})}{\sum_i(x_i-\bar{x})^2},\quad S_0=\sum_i\sum_jw_{ij}.
+(\#eq:moran)
+\end{equation}
+
+```{r moran-test}
+source("R/setup-spatial.R", local=TRUE)
+set.seed(2026)
+mt <- spdep::moran.test(columbus$CRIME, lw_queen, zero.policy=TRUE)
+mc <- spdep::moran.mc(columbus$CRIME, lw_queen, nsim=999, zero.policy=TRUE)
+print(mt)
+print(mc)
+```
+
+```{r moran-plot, fig.cap="Moran 散点图：横轴为标准化犯罪率，纵轴为空间滞后"}
+spdep::moran.plot(columbus$CRIME, lw_queen, zero.policy=TRUE, labels=FALSE,
+                  xlab="CRIME", ylab="Spatial lag of CRIME")
+```
+
+## 结果解释
+
+Moran's I 为正且显著通常表示相似数值倾向于空间邻近；**不是**邻近犯罪导致本地犯罪的因果证据。置换检验的 p 值取决于模拟次数与随机种子；与 GeoDa 比较时必须对齐权重与置换设置。
+
+## GeoDa 复核
+
+打开第三章导出的 `columbus.shp`，载入 Queen 权重，选择 `CRIME`，设置 999 permutations；保存 Moran scatter plot 截图，记录 observed I、pseudo p-value 与随机种子（若界面支持）。
+
+## 练习
+
+改用 Rook 权重重复检验。写出 100–200 字解释：为何两套权重的 I 和 p 值可能不同？

@@ -1,0 +1,3 @@
+.book .book-body .page-wrapper .page-inner {max-width: 920px;}
+.book .book-body .page-wrapper .page-inner section.normal {font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; line-height: 1.8;}
+.book .book-body .page-wrapper .page-inner section.normal h1 {border-bottom: 1px solid #ddd; padding-bottom: .4em;}

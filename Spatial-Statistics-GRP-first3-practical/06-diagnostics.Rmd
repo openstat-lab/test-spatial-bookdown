@@ -1,0 +1,22 @@
+# OLS 基准模型与空间诊断 {#diagnostics}
+
+## 实操：先估计 OLS，再检查残差空间相关
+
+```{r ols-diagnostics}
+source("R/setup-spatial.R", local=TRUE)
+ols <- lm(CRIME ~ INC + HOVAL, data=sf::st_drop_geometry(columbus))
+summary(ols)
+spdep::moran.test(residuals(ols), lw_queen, zero.policy=TRUE)
+```
+
+## LM 检验（按安装的 spdep 版本选择接口）
+
+```{r lm-diagnostics}
+if ("lm.RStests" %in% getNamespaceExports("spdep")) {
+  print(spdep::lm.RStests(ols, lw_queen, test="all", zero.policy=TRUE))
+} else {
+  message("当前 spdep 未提供 lm.RStests；请升级 spdep 后运行诊断")
+}
+```
+
+**解释要求**：LM 检验用于提供模型设定线索，不应只凭单个 p 值机械决定 SAR 或 SEM。结合经济机制、稳健性、残差诊断判断。

@@ -1,0 +1,16 @@
+# SDM 与 SLX：解释变量的空间溢出 {#sdm}
+
+## 实操：邻近收入是否也有关联？
+
+```{r sdm-slx}
+source("R/setup-spatial.R", local=TRUE)
+d <- sf::st_drop_geometry(columbus)
+fit_slx <- spatialreg::lmSLX(CRIME ~ INC + HOVAL, data=d,
+                             listw=lw_queen, zero.policy=TRUE)
+fit_sdm <- spatialreg::lagsarlm(CRIME ~ INC + HOVAL, data=d,
+                                listw=lw_queen, type="mixed", zero.policy=TRUE)
+print(summary(fit_slx))
+print(summary(fit_sdm))
+```
+
+SLX 引入 $WX$；SDM 同时考虑 $Wy$ 和 $WX$。解释变量空间滞后系数与最终间接效应不是同一个概念，SDM 应进一步计算 impacts。

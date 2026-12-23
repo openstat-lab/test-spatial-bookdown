@@ -1,0 +1,48 @@
+# 空间滞后模型 SAR：犯罪率与邻近效应 {#sar-model}
+
+## 模型与经济含义
+
+\begin{equation}
+y=\rho Wy+X\beta+\varepsilon.
+(\#eq:sar-model)
+\end{equation}
+
+若 $I-\rho W$ 可逆，约化形式为
+
+\begin{equation}
+E(y\mid X)=(I-\rho W)^{-1}X\beta.
+(\#eq:sar-reduced)
+\end{equation}
+
+因此 $\beta$ 不直接等于平均边际效应，空间反馈可能跨地区传递。
+
+## 实操：OLS 与 SAR 对照
+
+```{r sar-fit}
+source("R/setup-spatial.R", local=TRUE)
+d <- sf::st_drop_geometry(columbus)
+fit_ols <- lm(CRIME ~ INC + HOVAL, data=d)
+fit_sar <- spatialreg::lagsarlm(CRIME ~ INC + HOVAL, data=d,
+                                listw=lw_queen, zero.policy=TRUE)
+print(summary(fit_ols))
+print(summary(fit_sar))
+```
+
+## 计算直接、间接和总效应
+
+```{r sar-impacts}
+imp <- spatialreg::impacts(fit_sar, listw=lw_queen, R=199)
+print(imp)
+```
+
+## 诊断与解释
+
+```{r sar-residual}
+print(spdep::moran.test(residuals(fit_sar), lw_queen, zero.policy=TRUE))
+```
+
+**写作提示**：解释 `INC` 对犯罪率的关联、$\rho$ 的符号、模型假设与潜在内生性。该横截面示例不支持直接宣称政策因果效应。
+
+## 课堂作业
+
+将 Queen 换为 Rook，重新估计并比较系数、空间参数、AIC 与 impacts；至少用一段文字解释结果是否稳健。

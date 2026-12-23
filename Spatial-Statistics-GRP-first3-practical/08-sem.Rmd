@@ -1,0 +1,18 @@
+# 空间误差模型 SEM {#sem}
+
+## 实操：空间相关来自遗漏冲击时
+
+\begin{equation}
+y=X\beta+u,\qquad u=\lambda Wu+\varepsilon.
+(\#eq:sem-model)
+\end{equation}
+
+```{r sem-fit}
+source("R/setup-spatial.R", local=TRUE)
+d <- sf::st_drop_geometry(columbus)
+fit_sem <- spatialreg::errorsarlm(CRIME ~ INC + HOVAL, data=d,
+                                  listw=lw_queen, zero.policy=TRUE)
+print(summary(fit_sem))
+```
+
+**经济解释**：SEM 描述误差相关结构；不能把 $\lambda$ 直接解释为犯罪率对邻居犯罪率的结构性反馈。与 SAR 的选择需要理论和诊断共同支持。

@@ -1,0 +1,62 @@
+# 第一章 启动 R：搭建可复现的空间分析环境 {#r-start}
+
+## 本章问题与交付物
+
+**问题**：换一台电脑，如何重新运行同一份空间分析？本章对应上传讲义的第一章“启动 R”。本章完成后，应提交环境检查结果、一个 CSV 和一张 SVG 图。
+
+**学习目标**：识别 Console 与 Script、设置项目路径、区分安装和加载 R 包、固定随机种子、保存输出。
+
+## 实验 1：检查软件与工作目录
+
+在 RStudio 中打开项目根目录（含 `index.Rmd` 的文件夹），运行：
+
+```{r ch1-environment}
+R.version.string
+getwd()
+stopifnot(file.exists("index.Rmd"))
+required <- c("sf", "spdep", "spData")
+data.frame(package=required,
+           installed=vapply(required, requireNamespace, logical(1), quietly=TRUE))
+```
+
+**操作说明**：安装包只需做一次，`library()` 则需要在每次新的 R 会话中重新加载。不要在讲义代码中写死个人电脑的绝对路径。
+
+## 实验 2：从原始数据到可检查的表格
+
+下面使用 R 自带的 `morley` 数据练习查看数据、排序、汇总和导出，避免一开始就被空间文件格式阻碍。
+
+```{r ch1-morley}
+data(morley, package="datasets")
+head(morley)
+summary(morley$Speed)
+by(morley$Speed, morley$Expt, mean)
+dir.create("outputs/ch01", recursive=TRUE, showWarnings=FALSE)
+write.csv(morley, "outputs/ch01/morley.csv", row.names=FALSE)
+stopifnot(file.exists("outputs/ch01/morley.csv"))
+```
+
+## 实验 3：画图并保存为矢量 SVG
+
+```{r ch1-figure, fig.cap="Morley 实验数据：按实验编号分组的速度分布"}
+boxplot(Speed ~ factor(Expt), data=morley,
+        xlab="Experiment", ylab="Speed", col="grey85")
+svg("outputs/ch01/morley-boxplot.svg", width=7, height=4)
+boxplot(Speed ~ factor(Expt), data=morley,
+        xlab="Experiment", ylab="Speed", col="grey85")
+dev.off()
+```
+
+**为什么要用 SVG？** 它是矢量图，可在教材中缩放；地图、散点图和流程图优先输出 SVG/PDF，照片才考虑 PNG/JPEG。
+
+## 复现验收
+
+```{r ch1-acceptance}
+stopifnot(nrow(morley)>0,
+          file.exists("outputs/ch01/morley.csv"),
+          file.exists("outputs/ch01/morley-boxplot.svg"))
+cat("Chapter 1 checks passed\n")
+```
+
+**练习**：关闭并重新打开 RStudio，从头运行本章。说明 `install.packages()`、`library()` 和 `source()` 的区别。记录 `sessionInfo()`，提交 CSV、SVG 和一句复现说明。
+
+**与原讲义的关系**：沿用“工作目录—对象—索引—运行示例”的教学顺序，但改成相对路径与可执行检查。旧版本 R 菜单仅作历史背景。

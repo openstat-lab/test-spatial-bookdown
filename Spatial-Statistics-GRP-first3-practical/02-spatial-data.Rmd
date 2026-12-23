@@ -1,0 +1,100 @@
+# 第二章 导入数据与空间权重：GeoDa 与 R 对照 {#data-weights}
+
+## 本章问题与交付物
+
+**问题**：GeoDa 的区域编号与 R 数据行是否一一对应？本章对应上传讲义的第二章“导入数据与空间权重”，以 Columbus 教学数据演示；原讲义的 POLICE/GAL/GWT 案例留作扩展练习。
+
+**交付物**：犯罪率专题地图（SVG）、GeoDa 可打开的 Shapefile、Queen/Rook 权重文件（GeoDa 手动保存）、邻接统计表。
+
+## 实验 1：载入 Columbus 空间数据
+
+```{r ch2-load}
+stopifnot(requireNamespace("sf", quietly=TRUE),
+          requireNamespace("spData", quietly=TRUE),
+          requireNamespace("spdep", quietly=TRUE))
+columbus <- sf::st_as_sf(spData::columbus)
+stopifnot(all(c("CRIME", "INC", "HOVAL") %in% names(columbus)))
+stopifnot(!anyNA(columbus$CRIME))
+columbus$AREA_ID <- seq_len(nrow(columbus))
+print(nrow(columbus))
+print(sf::st_crs(columbus))
+head(sf::st_drop_geometry(columbus)[, c("AREA_ID","CRIME","INC","HOVAL")])
+```
+
+**检查**：`AREA_ID` 唯一且不缺失；空间几何与属性行数相同。若以后使用真实行政区划，必须用稳定的地区 ID 匹配，不能凭“行数一样”断言顺序正确。
+
+## 实验 2：制作空间专题地图
+
+```{r ch2-map, fig.cap="Columbus 社区犯罪率专题地图"}
+plot(columbus["CRIME"], main="Columbus crime rate", key.pos=4)
+dir.create("outputs/ch02", recursive=TRUE, showWarnings=FALSE)
+svg("outputs/ch02/crime-map.svg", width=8, height=5)
+plot(columbus["CRIME"], main="Columbus crime rate", key.pos=4)
+dev.off()
+```
+
+地图上的高值聚集是**描述性现象**，不能单凭颜色断定因果或空间溢出。
+
+## 实验 3：构建 Queen 和 Rook 邻接
+
+Queen 允许共享边或顶点；Rook 只允许共享边。邻接矩阵 $B=(b_{ij})$ 规定相邻为 1、不相邻为 0，通常 $b_{ii}=0$。
+
+```{r ch2-neighbors}
+nb_queen <- spdep::poly2nb(columbus, queen=TRUE)
+nb_rook  <- spdep::poly2nb(columbus, queen=FALSE)
+neighbor_report <- data.frame(
+  weights=c("Queen", "Rook"),
+  regions=c(length(nb_queen),length(nb_rook)),
+  mean_neighbors=c(mean(spdep::card(nb_queen)),mean(spdep::card(nb_rook))),
+  islands=c(sum(spdep::card(nb_queen)==0),sum(spdep::card(nb_rook)==0)),
+  symmetric=c(spdep::is.symmetric.nb(nb_queen),spdep::is.symmetric.nb(nb_rook))
+)
+knitr::kable(neighbor_report, digits=2)
+stopifnot(length(nb_queen)==nrow(columbus),
+          length(nb_rook)==nrow(columbus))
+```
+
+```{r ch2-network, fig.cap="Queen 与 Rook 邻接网络对照"}
+xy <- sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(columbus)))
+op <- par(mfrow=c(1,2), mar=c(2,2,3,1))
+plot(sf::st_geometry(columbus), border="grey65", main="Queen")
+plot(nb_queen, xy, add=TRUE, col="steelblue")
+plot(sf::st_geometry(columbus), border="grey65", main="Rook")
+plot(nb_rook, xy, add=TRUE, col="darkorange")
+par(op)
+```
+
+## 实验 4：导出 GeoDa 数据，手动创建 GAL/GWT
+
+```{r ch2-export}
+dir.create("data/geoda", recursive=TRUE, showWarnings=FALSE)
+shp_path <- "data/geoda/columbus.shp"
+if (!file.exists(shp_path)) {
+  sf::st_write(columbus[,c("AREA_ID","CRIME","INC","HOVAL")],
+               shp_path, quiet=TRUE)
+}
+write.csv(sf::st_drop_geometry(columbus)[,c("AREA_ID","CRIME","INC","HOVAL")],
+          "outputs/ch02/columbus-attributes.csv", row.names=FALSE)
+stopifnot(file.exists(shp_path))
+```
+
+**GeoDa 实操（菜单名称随版本略有变化）**：
+
+1. `File → Open` 打开 `data/geoda/columbus.shp`；确认地图出现且 `AREA_ID` 唯一。
+2. 在 Weights Manager 中创建 **Queen contiguity**，ID 选择 `AREA_ID`，保存 `columbus-queen.gal`。
+3. 重复创建 **Rook contiguity**，保存 `columbus-rook.gal`。
+4. 在 GeoDa 中查看邻接数量直方图，和上面 R 的 `neighbor_report` 比较。
+5. 可选：创建 `k=5` 最近邻权重并保存 GWT；记录距离度量与投影选择。
+
+> 注意：Shapefile 是 `.shp/.shx/.dbf/.prj` 等一组文件，复制数据时必须保留整组。不要只上传 `.shp`。
+
+## 实验 5：权重与数据 ID 对齐检查
+
+```{r ch2-id-check}
+stopifnot(!anyDuplicated(columbus$AREA_ID),
+          !anyNA(columbus$AREA_ID),
+          nrow(columbus)==length(nb_queen))
+cat("ID and neighbor-length checks passed\n")
+```
+
+**练习**：解释为什么 Rook 邻居通常不会比 Queen 更多；若 GeoDa 与 R 的邻接数不同，先检查几何、ID、容差、孤岛及权重构造选项。原讲义的 POLICE 数据可在取得合法数据文件后用 `spdep::read.gal()`、`spdep::read.gwt2nb()` 扩展复现。
