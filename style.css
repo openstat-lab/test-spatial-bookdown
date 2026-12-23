@@ -5,6 +5,6 @@ main section[id]{scroll-margin-top:85px}
 .rightnav a:hover{color:#075a90;background:#f0f6fa;border-radius:4px}
 .sidebar a.active{transition:background-color .15s ease}
 /* ---------- Chapter 1 figure sizing ---------- */
-.figure img.img-screenshot{max-width:min(100%,620px);max-height:400px;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
-.figure img.img-full{max-width:min(100%,820px);max-height:none;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
+.figure img.img-screenshot{max-width:min(100%,400px);max-height:260px;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
+.figure img.img-full{max-width:min(100%,600px);max-height:none;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
 .figure img.img-normal{max-width:min(100%,760px);max-height:440px;width:auto;height:auto}
