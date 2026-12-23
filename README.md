@@ -42,3 +42,13 @@ Columbus 和 POLICE 来源于团队提供的教学数据压缩包。课程教学
 ### 第二章：空间数据获取原图
 
 `docs/fig/original-workflow/` 包含 11 张 GeoDa 原始操作截图，第二章“边界与 CSV 合并（11 步）”中逐步展示原图和 SVG。
+
+## 第三章补充：GeoDa 原图实操（权重 + Moran 散点图 + LISA）
+
+第三章新增 **3.A 专项实操：GeoDa 创建权重与 Moran 散点图（原图逐步）**，位于 `docs/03-spatial-autocorrelation.html#s3.workflow`：
+
+- `docs/fig/ch3-original/`：71 张 GeoDa 原始操作截图（WebP，来自团队提供的“创建空间权重矩阵”5 张与“绘制 morans'I 散点图”66 张），包括权重创建/保存/摘要、Univariate/Bivariate/EB Rate Moran 散点图、Spatial Correlogram、Distance Scatter Plot，以及 Cluster Maps 下 Univariate/Bivariate Local Moran、Local G/G*、Univariate/Multivariate Local Geary、Local Moran with EB Rate、Quantile LISA、Median Local Moran、Local Neighbor Match Test。
+- `docs/fig/ch3-annotated/`：26 张带红框编号（①②③）的 GeoDa 原图，标出要点按钮/字段/读数。
+- `docs/fig/ch3-workflow/`：17 张重新绘制的 SVG 步骤示意图（1100×600，可用 Inkscape 修改），编号与原图红框一一对应，字段名与数值（如 police.gal、Moran's I = 0.087、mean neighbors 5.29、LISA 图例 76/6/0/0 等）取自原图。
+
+正文按“创建权重（步骤 1–5）→ 全局 Moran 散点图（步骤 6–11）→ 相关图/距离散点图（步骤 12）→ Cluster Maps 局部 LISA（步骤 13–16）”组织，每一步同时给出 GeoDa 原始截图与 SVG 示意；其余 Cluster Maps 方法以 7 个可展开图组（`<details>`）完整收录。截图使用 POLICE 数据（82 县，ID 为 `FIPSNO`，变量 `police`、`pop`），本章 R 代码主要使用 Columbus（49 社区，ID 为 `POLYID`），两者 GeoDa 菜单路径相同。
