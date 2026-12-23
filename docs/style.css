@@ -24,8 +24,8 @@ main section[id]{scroll-margin-top:85px}
 @media(max-width:800px){.ip-grid{grid-template-columns:1fr}}
 
 /* ---------- Chapter 1 figure sizing ---------- */
-.figure img.img-screenshot{max-width:min(100%,900px);max-height:520px;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
-.figure img.img-full{max-width:100%;max-height:none;width:100%;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px}
+.figure img.img-screenshot{max-width:min(100%,620px);max-height:400px;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
+.figure img.img-full{max-width:min(100%,820px);max-height:none;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
 .figure img.img-normal{max-width:min(100%,760px);max-height:440px;width:auto;height:auto}
 
 /* ---------- Chapter 3 GeoDa workflow galleries ---------- */
