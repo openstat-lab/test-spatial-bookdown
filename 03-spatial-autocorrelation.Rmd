@@ -1,0 +1,111 @@
+# 空间自相关分析：Moran's I 与空间滞后 {#spatial-autocorrelation}
+
+> 本章对应网页 `docs/03-spatial-autocorrelation.html`。代码在 R 4.6.2 + spdep 上实际运行，输出见网页中的“R 输出”块。
+
+## 学习目标与本章路线 {#sec-3-1}
+
+完成本章后应能：把 `nb` 转为 `listw`；写出 Moran's I 公式；区分正态、随机化、置换三种推断；构造空间滞后；绘制 Moran 散点图；在 GeoDa 中复核。
+
+```{r ch3-setup, eval=FALSE}
+library(sf)
+library(spdep)
+col <- st_read("data/columbus.shp", quiet = TRUE)
+pol <- st_read("data/police.shp", quiet = TRUE)
+```
+
+## 准备数据与空间权重 {#sec-3-2}
+
+```{r ch3-weights, eval=FALSE}
+nb_q <- poly2nb(col, queen = TRUE,  row.names = as.character(col$POLYID))
+nb_r <- poly2nb(col, queen = FALSE, row.names = as.character(col$POLYID))
+wq <- nb2listw(nb_q, style = "W")
+wr <- nb2listw(nb_r, style = "W")
+summary(wq)
+```
+
+## 从邻接表 nb 到权重对象 listw {#sec-3-3}
+
+行标准化权重：$w_{ij}=b_{ij}/\sum_j b_{ij}$。`style` 可取 B、W（默认）、C、U、minmax、S。
+
+```{r ch3-style-demo, eval=FALSE}
+nb4 <- list(2L, c(1L, 3L), c(2L, 4L), 3L); class(nb4) <- "nb"
+attr(nb4, "region.id") <- as.character(1:4)
+nb2listw(nb4, style = "W")$weights
+```
+
+## 全局 Moran 指数：公式与检验框架 {#sec-3-4}
+
+\begin{equation}
+I=\frac{n}{S_0}\cdot\frac{\sum_{i}\sum_{j} w_{ij}(x_i-\bar{x})(x_j-\bar{x})}{\sum_{i}(x_i-\bar{x})^2},\qquad S_0=\sum_i\sum_j w_{ij}.
+(\#eq:moran-ch3)
+\end{equation}
+
+零假设下 $E(I)=-1/(n-1)$；正态假设方差 $V_N$ 与随机化假设方差 $V_R$ 见网页 3.4 节。
+
+## 实验一：正态与随机化推断（Columbus） {#sec-3-5}
+
+```{r ch3-moran-test, eval=FALSE}
+moran.test(col$CRIME, wq, randomisation = FALSE, alternative = "two.sided")
+moran.test(col$CRIME, wq, alternative = "two.sided")
+moran.test(col$CRIME, wq)
+moran.test(col$INC,   wq, randomisation = FALSE, alternative = "two.sided")
+```
+
+## 实验二：置换检验与参考分布 {#sec-3-6}
+
+```{r ch3-moran-mc, eval=FALSE}
+set.seed(123456)
+moran.mc(col$CRIME, wq, nsim = 99)
+set.seed(2026)
+morperm999 <- moran.mc(col$CRIME, wq, nsim = 999)
+morp <- morperm999$res[-length(morperm999$res)]
+plot(density(morp), main = "Moran's I Permutation Test", xlab = "Reference Distribution")
+hist(morp, freq = FALSE, add = TRUE)
+abline(v = morperm999$statistic, lwd = 2, col = 4)
+```
+
+## 实验三：POLICE 数据的空间自相关 {#sec-3-7}
+
+```{r ch3-police, eval=FALSE}
+nb_pr <- poly2nb(pol, queen = FALSE, row.names = as.character(pol$FIPSNO))
+wpr <- nb2listw(nb_pr, style = "W")
+moran.test(pol$CRIME, wpr, randomisation = FALSE, alternative = "two.sided")
+moran.test(pol$CRIME, wpr, alternative = "two.sided")
+set.seed(2026); moran.mc(pol$CRIME, wpr, nsim = 999)
+
+pol_m <- st_transform(pol, 5070)
+xy <- st_coordinates(st_centroid(st_geometry(pol_m)))
+nb5 <- knn2nb(knearneigh(xy, k = 5), row.names = as.character(pol$FIPSNO))
+w5 <- nb2listw(nb5, style = "W")
+set.seed(2026); moran.mc(pol$CRIME, w5, nsim = 999)
+```
+
+## 实验四：构建空间滞后变量 {#sec-3-8}
+
+```{r ch3-lag, eval=FALSE}
+xx <- cbind(col$CRIME, col$INC, col$HOVAL)
+wxx <- lag.listw(wq, xx)
+head(wxx, 3)
+(xx[2, ] + xx[3, ]) / 2
+summary(col$CRIME); summary(wxx[, 1])
+```
+
+## 实验五：Moran 散点图 {#sec-3-9}
+
+```{r ch3-moran-plot, eval=FALSE}
+z <- scale(col$CRIME)[, 1]
+moran.plot(col$CRIME, wq, labels = FALSE, xlab = "CRIME", ylab = "Spatial lag of CRIME")
+coef(lm(lag.listw(wq, z) ~ z))[2]
+```
+
+## GeoDa 对照操作 {#sec-3-10}
+
+打开 `data/columbus.shp` → Weights Manager 创建 Queen `.gal` → Moran 散点图选 `CRIME` 与 Queen 权重 → 999 permutations。
+
+## 常见报错与排查 {#sec-3-11}
+
+见网页 3.11 节表格。
+
+## 实验作业与验收 {#sec-3-12}
+
+提交：权重对比表、三种推断结果表、POLICE 练习、两幅图、300 字方法说明。
