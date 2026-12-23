@@ -1,9 +1,0 @@
-bookdown::gitbook:
-  css: style.css
-  split_by: rmd
-  config:
-    toc:
-      before: |
-        <li><a href="index.html">空间计量经济学 · GeoDa 实践</a></li>
-bookdown::html_book:
-  css: style.css

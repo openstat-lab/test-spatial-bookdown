@@ -1,0 +1,53 @@
+# 导入空间数据与构建空间权重 {#data-weights}
+
+> 本章采用用户提供的 Columbus 与 POLICE Shapefile，先在 GeoDa 操作，再在 R 中复现。完整操作步骤与图表见发布网页 `docs/02-spatial-data-weights.html`。
+
+## 学习目标与实验准备 {#sec-2-1}
+
+## 认识 Columbus 与 POLICE 数据 {#sec-2-2}
+
+Columbus 有 49 个空间单元，POLICE 有 82 个空间单元。请勿混用两组权重。
+
+## 实验一：GeoDa 导入 Shapefile {#sec-2-3}
+
+## 实验二：查看属性表与 ID {#sec-2-4}
+
+```{r ch2-read, eval=FALSE}
+library(sf)
+col <- st_read("data/columbus.shp", quiet=TRUE)
+pol <- st_read("data/police.shp", quiet=TRUE)
+stopifnot(nrow(col)==49,nrow(pol)==82)
+```
+
+## 实验三：制作犯罪率专题地图 {#sec-2-5}
+
+## 实验四：创建 Queen 与 Rook 权重 {#sec-2-6}
+
+```{r ch2-weights, eval=FALSE}
+library(spdep)
+nb_q <- poly2nb(col,queen=TRUE,row.names=as.character(col$POLYID))
+nb_r <- poly2nb(col,queen=FALSE,row.names=as.character(col$POLYID))
+summary(nb_q)
+summary(nb_r)
+```
+
+## 实验五：创建 5 近邻权重 {#sec-2-7}
+
+```{r ch2-knn, eval=FALSE}
+pol_m <- st_transform(pol,5070)
+xy <- st_coordinates(st_centroid(st_geometry(pol_m)))
+nb5 <- knn2nb(knearneigh(xy,k=5),row.names=as.character(pol$FIPSNO))
+```
+
+## 实验六：R 读取与复现空间权重 {#sec-2-8}
+
+## 实验七：检查权重与数据是否匹配 {#sec-2-9}
+
+## GeoDa 与 R 结果对照 {#sec-2-10}
+
+## 常见报错与排查 {#sec-2-11}
+
+## 实验作业与验收 {#sec-2-12}
+
+提交 SVG 地图、权重文件、R 脚本及简短方法解释。
+

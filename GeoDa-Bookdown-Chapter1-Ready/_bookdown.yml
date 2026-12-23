@@ -1,6 +1,0 @@
-book_filename: "spatial-statistics-grp"
-output_dir: "docs"
-delete_merged_file: true
-rmd_files:
-  - index.Rmd
-  - 01-geoda-interface.Rmd
