@@ -51,3 +51,312 @@ nb5 <- knn2nb(knearneigh(xy,k=5),row.names=as.character(pol$FIPSNO))
 
 提交 SVG 地图、权重文件、R 脚本及简短方法解释。
 
+
+
+## 完整数据的可视化展示：GeoDa 原图与 SVG 对照 {#visualization-original-vector}
+
+原始截图保留软件界面和参数设置，SVG 由数据重新绘制用于教学和出版。请勿将重绘图视为 GeoDa 的完全相同输出。
+
+### 平行坐标图
+
+POLICE、INC、CRIME 标准化后观察各县差异。
+
+**原图 01**
+
+![](docs/fig/original-visualization/01.webp)
+
+**SVG 重绘 01**
+
+![](docs/fig/vector-visualization/01.svg)
+
+**原图 02**
+
+![](docs/fig/original-visualization/02.webp)
+
+**SVG 重绘 02**
+
+![](docs/fig/vector-visualization/02.svg)
+
+### 气泡图
+
+INC × CRIME，气泡大小由 AREA 表示。
+
+**原图 03**
+
+![](docs/fig/original-visualization/03.webp)
+
+**SVG 重绘 03**
+
+![](docs/fig/vector-visualization/03.svg)
+
+**原图 04**
+
+![](docs/fig/original-visualization/04.webp)
+
+**SVG 重绘 04**
+
+![](docs/fig/vector-visualization/04.svg)
+
+### 三维散点图
+
+INC、POLICE 与 CRIME 的三维关系。
+
+**原图 05**
+
+![](docs/fig/original-visualization/05.webp)
+
+**SVG 重绘 05**
+
+![](docs/fig/vector-visualization/05.svg)
+
+**原图 06**
+
+![](docs/fig/original-visualization/06.webp)
+
+**SVG 重绘 06**
+
+![](docs/fig/vector-visualization/06.svg)
+
+### 散点图
+
+INC 与 CRIME 的线性关系。
+
+**原图 07**
+
+![](docs/fig/original-visualization/07.webp)
+
+**SVG 重绘 07**
+
+![](docs/fig/vector-visualization/07.svg)
+
+**原图 08**
+
+![](docs/fig/original-visualization/08.webp)
+
+**SVG 重绘 08**
+
+![](docs/fig/vector-visualization/08.svg)
+
+### 散点图矩阵
+
+POLICE、POP、TAX、INC、UNEMP 的成对关系。
+
+**原图 09**
+
+![](docs/fig/original-visualization/09.webp)
+
+**SVG 重绘 09**
+
+![](docs/fig/vector-visualization/09.svg)
+
+### 条件地图
+
+按 INC 与 POLICE 分组观察 CRIME 分布（示意分面统计）。
+
+**原图 10**
+
+![](docs/fig/original-visualization/10.webp)
+
+**SVG 重绘 10**
+
+![](docs/fig/vector-visualization/10.svg)
+
+**原图 11**
+
+![](docs/fig/original-visualization/11.webp)
+
+**SVG 重绘 11**
+
+![](docs/fig/vector-visualization/11.svg)
+
+### 条件散点图
+
+按 INC 和 POLICE 三分位分组观察 UNEMP 与 TAX。
+
+**原图 12**
+
+![](docs/fig/original-visualization/12.webp)
+
+**SVG 重绘 12**
+
+![](docs/fig/vector-visualization/12.svg)
+
+### 条件箱线图
+
+按 INC 和 POLICE 分组比较 UNEMP。
+
+**原图 13**
+
+![](docs/fig/original-visualization/13.webp)
+
+**SVG 重绘 13**
+
+![](docs/fig/vector-visualization/13.svg)
+
+### 条件直方图
+
+按 INC 和 POLICE 分组比较 UNEMP。
+
+**原图 14**
+
+![](docs/fig/original-visualization/14.webp)
+
+**SVG 重绘 14**
+
+![](docs/fig/vector-visualization/14.svg)
+
+### 箱线图
+
+INC 的分布与离群值。
+
+**原图 15**
+
+![](docs/fig/original-visualization/15.webp)
+
+**SVG 重绘 15**
+
+![](docs/fig/vector-visualization/15.svg)
+
+**原图 16**
+
+![](docs/fig/original-visualization/16.webp)
+
+**SVG 重绘 16**
+
+![](docs/fig/vector-visualization/16.svg)
+
+### 直方图
+
+INC 的频数分布。
+
+**原图 17**
+
+![](docs/fig/original-visualization/17.webp)
+
+**SVG 重绘 17**
+
+![](docs/fig/vector-visualization/17.svg)
+
+**原图 18**
+
+![](docs/fig/original-visualization/18.webp)
+
+**SVG 重绘 18**
+
+![](docs/fig/vector-visualization/18.svg)
+
+
+
+## 空间数据获取与属性合并：原图 + SVG 对照 {#workflow-original-vector}
+
+以下 11 步保留 GeoDa 实际操作截图与对应矢量教学示意图。原图用于核对菜单、按钮和变量；SVG 用于高清讲义排版。
+
+### 步骤 1：准备空间边界与属性数据
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/01.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/01-files.svg)
+
+### 步骤 2：连接空间边界文件
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/02.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/02-connect.svg)
+
+### 步骤 3：确认导入 Shapefile
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/03.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/03-open.svg)
+
+### 步骤 4：从属性表启动合并
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/04.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/04-merge-menu.svg)
+
+### 步骤 5：选择外部 CSV
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/05.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/05-csv-source.svg)
+
+### 步骤 6：检查 CSV 字段类型
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/06.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/06-csv-config.svg)
+
+### 步骤 7：配置按关键值合并
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/07.png)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/07-keys.svg)
+
+### 步骤 8：选择需要导入的变量
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/08.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/08-fields.svg)
+
+### 步骤 9：检查合并后的属性表
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/09.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/09-merged.svg)
+
+### 步骤 10：保存合并结果
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/10.webp)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/10-save.svg)
+
+### 步骤 11：导出空间与统计格式
+
+**GeoDa 原始截图**
+
+![](docs/fig/original-workflow/11.png)
+
+**SVG 教学示意**
+
+![](docs/fig/workflow/11-formats.svg)

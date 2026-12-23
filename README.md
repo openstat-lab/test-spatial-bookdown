@@ -25,3 +25,20 @@
 ## 数据与参考
 
 Columbus 和 POLICE 来源于团队提供的教学数据压缩包。课程教学思路参考 Luc Anselin 空间数据分析与空间计量方法；不要将观察到的空间相关直接解释为因果效应。
+
+
+## 第二章补充：POLICE 空间数据获取与合并
+
+第二章新增 11 张根据团队操作截图重新绘制的 SVG 教学图，位于 `docs/fig/workflow/`。在线网页 `docs/02-spatial-data-weights.html` 中新增 **2.A 专项实操**，左侧目录支持跳转与滚动高亮。SVG 可使用 Inkscape 修改。
+
+图示是结构化教学重绘，不是 GeoDa 原界面的逐像素复刻。
+
+
+## 第二章：完整数据可视化补充
+
+新增 18 张 GeoDa 原图 + 18 张 SVG 数据重绘图，位于 `docs/fig/original-visualization/` 与 `docs/fig/vector-visualization/`。第二章 2.13 节可逐图查看。原图用于操作示范，SVG 用于可缩放统计图教学；条件地图 SVG 仅为分组汇总示意。
+
+
+### 第二章：空间数据获取原图
+
+`docs/fig/original-workflow/` 包含 11 张 GeoDa 原始操作截图，第二章“边界与 CSV 合并（11 步）”中逐步展示原图和 SVG。
