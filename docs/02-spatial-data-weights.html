@@ -1,99 +1,962 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导入空间数据与构建空间权重 | 空间计量经济学</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><div class="book-layout">
+<nav class="book-sidebar" aria-label="全书目录"><a href="index.html">空间计量经济学</a><details><summary>1 GeoDa 软件界面与基础操作</summary><a href="01-geoda-interface.html">章首页</a><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 主界面与功能入口</a><ol class="subsections"><li><a href="01-geoda-interface.html#主窗口">1.1.1 主窗口</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.1.3 浮动工具栏（Floating Toolbar）</a></li></ol></li><li><a href="01-geoda-interface.html#sec-1-4">1.2 从文件到分析对象</a><ol class="subsections"><li><a href="01-geoda-interface.html#数据输入data-entry">1.2.1 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.2.2 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.2.3 空间权重管理（Weights Manager）</a></li></ol></li><li><a href="01-geoda-interface.html#sec-1-7">1.3 地图、图表与空间分析</a><ol class="subsections"><li><a href="01-geoda-interface.html#地图与地理可视化mapping">1.3.1 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.3.2 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.3.3 空间自相关分析</a></li></ol></li><li><a href="01-geoda-interface.html#sec-1-10">1.4 分析功能的延伸</a><ol class="subsections"><li><a href="01-geoda-interface.html#时空分析space-time">1.4.1 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.4.2 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.4.3 当前版本的 Clusters 菜单</a></li></ol></li><li><a href="01-geoda-interface.html#本章小结">1.5 本章小结</a></li></ol></details><details open><summary>2 导入空间数据与构建空间权重</summary><a href="02-spatial-data-weights.html" aria-current="page">章首页</a><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#datasets-columbus-police">2.2 Columbus 与 POLICE 数据实例</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#观测单元与字段">2.2.1 观测单元与字段</a></li><li><a href="02-spatial-data-weights.html#导入与属性检查">2.2.2 导入与属性检查</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.3 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.3.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#workflow-original-vector">2.3.2 在 GeoDa 中按键合并</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.3.3 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#police-merge-gallery">2.4 POLICE 空间图层的属性连接</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#police-join-inputs">2.4.1 边界图层与属性数据的准备</a></li><li><a href="02-spatial-data-weights.html#police-join-key">2.4.2 基于 FIPS 的属性连接</a></li><li><a href="02-spatial-data-weights.html#police-join-output">2.4.3 合并结果的核对与导出</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.5 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.5.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.5.3 GeoDa 与 R 的权重表示</a></li><li><a href="02-spatial-data-weights.html#columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与 POLICE 五近邻的结果</a></li><li><a href="02-spatial-data-weights.html#读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID 对齐</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.6 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.6.2 犯罪指标的分级展示</a></li><li><a href="02-spatial-data-weights.html#geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</a></li><li><a href="02-spatial-data-weights.html#常见问题与排查">2.6.4 常见问题与排查</a></li></ol></li><li><a href="02-spatial-data-weights.html#visualization-original-vector">2.7 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#平行坐标图">2.7.1 平行坐标图</a></li><li><a href="02-spatial-data-weights.html#气泡图">2.7.2 气泡图</a></li><li><a href="02-spatial-data-weights.html#三维散点图">2.7.3 三维散点图</a></li><li><a href="02-spatial-data-weights.html#散点图">2.7.4 散点图</a></li><li><a href="02-spatial-data-weights.html#散点图矩阵">2.7.5 散点图矩阵</a></li><li><a href="02-spatial-data-weights.html#条件地图">2.7.6 条件地图</a></li><li><a href="02-spatial-data-weights.html#条件散点图">2.7.7 条件散点图</a></li><li><a href="02-spatial-data-weights.html#条件箱线图">2.7.8 条件箱线图</a></li><li><a href="02-spatial-data-weights.html#条件直方图">2.7.9 条件直方图</a></li><li><a href="02-spatial-data-weights.html#箱线图">2.7.10 箱线图</a></li><li><a href="02-spatial-data-weights.html#直方图">2.7.11 直方图</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.8 本章小结</a></li></ol></details><details><summary>3 空间自相关：空间滞后与 Moran 指数</summary><a href="03-spatial-autocorrelation.html">章首页</a><ol><li><a href="03-spatial-autocorrelation.html#sec-3-1">3.1 空间滞后的含义</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#sec-3-2">3.1.1 从邻居值到空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-3">3.1.2 空间滞后与变量顺序</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#sec-3-4">3.2 全局 Moran 指数</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#定义与方向">3.2.1 定义与方向</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-5">3.2.2 正态近似与随机化方差</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-6">3.2.3 置换检验</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#sec-3-9">3.3 Moran 散点图与局部关联</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#斜率与四个象限">3.3.1 斜率与四个象限</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-10">3.3.2 在 GeoDa 中阅读结果</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-指数与聚集图">3.3.3 局部 Moran 指数与聚集图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#本章小结">3.4 本章小结</a></li></ol></details></nav>
+<main class="book-main"><article><h1 id="data-weights">2 导入空间数据与构建空间权重</h1>
+<section id="operation-path" class="operation-path" aria-label="操作路径">
+<p><strong>操作路径</strong></p>
+<div class="path-frames">
+<section class="path-frame" data-step="打开 Shapefile">
+<p class="path-frame-title">
+打开 Shapefile
+</p>
+<p>在 GeoDa 选 <strong>File → Open</strong>，打开
+<code>data/columbus.shp</code>。地图显示 49 个街区的边界。</p>
+<p><img src="fig/workflow/columbus-boundaries.svg"
+alt="Columbus 的 49 个街区边界" /></p>
+</section>
+<section class="path-frame" data-step="查看属性表">
+<p class="path-frame-title">
+查看属性表
+</p>
+<p>打开 <strong>Table</strong>，以 <code>POLYID</code>
+识别街区。选中一行可在地图上定位相同街区。下表摘取 Columbus
+原始文件的前三行。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">POLYID</th>
+<th style="text-align: right;">CRIME</th>
+<th style="text-align: right;">INC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">15.726</td>
+<td style="text-align: right;">19.531</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">18.802</td>
+<td style="text-align: right;">21.232</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">30.627</td>
+<td style="text-align: right;">15.956</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="path-frame" data-step="绘制 CRIME 地图">
+<p class="path-frame-title">
+绘制 CRIME 地图
+</p>
+<p>在 <strong>Map</strong> 中选择分位数等分级方式，再选择
+<code>CRIME</code>。对照图例读出不同颜色所代表的数值区间。</p>
+<p><img src="fig/columbus-crime.svg"
+alt="Columbus 的 CRIME 分级地图" /></p>
+</section>
+<section class="path-frame" data-step="创建 GAL/GWT">
+<p class="path-frame-title">
+创建 GAL/GWT
+</p>
+<p>进入 <strong>Weights Manager → Create</strong>。为 Columbus 选择
+<code>POLYID</code>，以 Queen 或 Rook 创建邻接权重并保存为
+GAL。距离型权重可保存为 GWT。</p>
+<div class="path-weight-rules">
+<p><span><b>Queen</b>　共边或共点</span> <span><b>Rook</b>　共边</span>
+<span><b>k 近邻</b>　最近的 k 个单元</span></p>
+</div>
+</section>
+<section class="path-frame" data-step="用 R 复现">
+<p class="path-frame-title">
+用 R 复现
+</p>
+<p>在 R 中读取相同边界，按相同 ID
+和邻接规则生成邻居表。此处沿用正文中按原始平面几何处理 Columbus
+的做法。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>col <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">st_read</span>(<span class="st">&quot;data/columbus.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>queen <span class="ot">&lt;-</span> spdep<span class="sc">::</span><span class="fu">poly2nb</span>(sf<span class="sc">::</span><span class="fu">st_set_crs</span>(col, <span class="cn">NA</span>), <span class="at">queen =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">row.names =</span> <span class="fu">as.character</span>(col<span class="sc">$</span>POLYID))</span></code></pre></div>
+</section>
+<section class="path-frame" data-step="核对权重">
+<p class="path-frame-title">
+核对权重
+</p>
+<p>逐项比较 GeoDa 与 R 的地区
+ID、邻居数及邻接关系。如果结果不同，检查是否选用了同一种邻接规则和容差设置。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Columbus Queen 参考项</th>
+<th style="text-align: right;">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">街区数</td>
+<td style="text-align: right;">49</td>
+</tr>
+<tr>
+<td style="text-align: left;">每个街区的邻居数</td>
+<td style="text-align: right;">2–10</td>
+</tr>
+<tr>
+<td style="text-align: left;">有方向的邻接对</td>
+<td style="text-align: right;">236</td>
+</tr>
+</tbody>
+</table>
+</section>
+</div>
+</section>
+<p>地图中的每个街区或县既有几何，也有统计属性。数据导入解决“这一行对应哪里”，空间权重进一步定义“这个地区与哪些地区相邻”。</p>
+<h2 id="sec-2-1">2.1 空间文件与统计表</h2>
+<h3 id="sec-2-2">2.1.1 Shapefile 的组成</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">文件</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>.shp</code></td>
+<td style="text-align: left;">点坐标、线段或多边形边界等几何</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.shx</code></td>
+<td style="text-align: left;">几何记录的索引</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.dbf</code></td>
+<td style="text-align: left;">与几何记录按顺序对应的属性表</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.prj</code></td>
+<td style="text-align: left;">坐标参考系声明</td>
+</tr>
+</tbody>
+</table>
+<p>同名文件放在同一目录。在 GeoDa 中通过 <strong>File → Open</strong>
+打开 <code>.shp</code>，随后打开属性表。项目里的 Columbus 含 49
+个街区，POLICE 含 82 个县，两者均为面图层。</p>
+<h3 id="sec-2-3">2.1.2 几何视图与坐标参考系</h3>
+<p>下图直接从 <code>police.shp</code> 绘出 82
+个县的边界，只标示经纬度和范围。配套 <code>.prj</code> 声明 WGS
+84，横轴为西经，纵轴为北纬。Columbus
+虽带有同名坐标系声明，其原始坐标范围与美国俄亥俄州哥伦布市的位置不符。使用该数据讲解拓扑邻接时可保留原始几何，地理定位和物理距离须等坐标来源核实后再解释。属性列
+<code>X</code> 和 <code>Y</code> 也需依据其来源说明解释。</p>
+<figure>
+<img src="fig/data-views/police-map.svg"
+alt="POLICE 原始 Shapefile 的几何视图" />
+<figcaption>图 2.1 POLICE 原始 Shapefile 的几何视图</figcaption>
+</figure>
+<h3 id="sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</h3>
+<p>下图以电子表格样式打开
+<code>police.csv</code>，展示原始记录中的字段子集。CSV
+首行为字段名，其后的每行对应一个县。 <code>FIPS</code>
+标识县，<code>NAME</code> 为县名，<code>STATE_NAME</code>
+为州名，<code>POP</code> 为人口，<code>CRIME</code>
+为数据中的犯罪指标。项目材料未给出 <code>CRIME</code>
+的明确单位，分析中使用字段名标识该变量。</p>
+<figure>
+<img src="fig/data-views/police-sheet.svg"
+alt="POLICE CSV 的电子表格视图" />
+<figcaption>图 2.2 POLICE CSV 的电子表格视图</figcaption>
+</figure>
+<p>可下载由真实数据导出的 <a href="data/police.xlsx">POLICE Excel
+工作簿</a>。也可以用 Excel 的 <strong>数据 → 自文本/CSV</strong> 打开 <a
+href="data/police.csv">POLICE 表</a> 或 <a
+href="data/columbus.csv">Columbus 表</a>，将
+<code>FIPS</code>、<code>STATE_FIPS</code> 和 <code>CNTY_FIPS</code>
+按文本导入，以保留 <code>003</code> 等前导零。</p>
+<h3 id="point-shapefile">2.1.4 点 Shapefile 的基本属性</h3>
+<p>点几何由一对坐标表示。点图层的属性表仍是一行一个观测，通常含唯一标识和业务字段。下面从真实的
+POLICE 县界为每个县提取一个边界顶点作为点记录，沿用原县的
+<code>FIPS</code> 与 <code>NAME</code>。图中 <code>lon</code> 和
+<code>lat</code>
+是从点几何展开的列。这个取点规则适合说明数据结构，分析县域距离时应根据问题选择代表点。</p>
+<figure>
+<img src="fig/data-views/police-points.svg"
+alt="从真实县界提取的点记录" />
+<figcaption>图 2.3 从真实县界提取的点记录</figcaption>
+</figure>
+<h2 id="datasets-columbus-police">2.2 Columbus 与 POLICE 数据实例</h2>
+<h3 id="观测单元与字段">2.2.1 观测单元与字段</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">数据</th>
+<th style="text-align: left;">空间单元</th>
+<th style="text-align: left;">标识</th>
+<th style="text-align: left;">常用变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Columbus</td>
+<td style="text-align: left;">49 个街区</td>
+<td style="text-align: left;">POLYID</td>
+<td style="text-align: left;">CRIME、INC、HOVAL</td>
+</tr>
+<tr>
+<td style="text-align: left;">POLICE</td>
+<td style="text-align: left;">82 个县</td>
+<td style="text-align: left;">FIPS 或 FIPSNO</td>
+<td style="text-align: left;">CRIME、POLICE、INC、POP</td>
+</tr>
+</tbody>
+</table>
+<p>Columbus 适合观察街区邻接与后续的 Moran 指数。POLICE
+用于县域属性合并以及距离型权重。两套数据的观测单元和键不同，各自构造权重。原项目示例用
+POLICE 的 <code>FIPS</code> 合并 CSV，用 <code>FIPSNO</code>
+标识部分权重结果。读入权重时应沿用导出时选择的字段，并检查其值与排序。</p>
+<figure>
+<img src="fig/columbus-boundaries.svg"
+alt="Columbus 的 49 个街区边界" />
+<figcaption>图 2.4 Columbus 的 49 个街区边界</figcaption>
+</figure>
+<h3 id="导入与属性检查">2.2.2 导入与属性检查</h3>
+<p>在 GeoDa 的 <strong>File → Open</strong> 分别打开
+<code>columbus.shp</code> 和
+<code>police.shp</code>，观察地图和属性表的记录数，并检查空几何、重复
+ID、缺失 ID 以及数值列的类型。下面复现原网页的读入检查。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>col <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">&quot;data/columbus.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pol <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">&quot;data/police.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(col) <span class="sc">==</span> <span class="dv">49</span>, <span class="fu">nrow</span>(pol) <span class="sc">==</span> <span class="dv">82</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">any</span>(<span class="fu">st_is_empty</span>(col)), <span class="sc">!</span><span class="fu">any</span>(<span class="fu">st_is_empty</span>(pol)),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyNA</span>(col<span class="sc">$</span>POLYID), <span class="sc">!</span><span class="fu">anyDuplicated</span>(col<span class="sc">$</span>POLYID),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyNA</span>(pol<span class="sc">$</span>FIPSNO), <span class="sc">!</span><span class="fu">anyDuplicated</span>(pol<span class="sc">$</span>FIPSNO))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>fields <span class="ot">&lt;-</span> <span class="fu">st_drop_geometry</span>(col)[<span class="fu">c</span>(<span class="st">&quot;CRIME&quot;</span>, <span class="st">&quot;INC&quot;</span>, <span class="st">&quot;HOVAL&quot;</span>)]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">vapply</span>(fields, is.numeric, <span class="fu">logical</span>(<span class="dv">1</span>))))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fields)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Columbus 指标</th>
+<th style="text-align: right;">最小值</th>
+<th style="text-align: right;">中位数</th>
+<th style="text-align: right;">平均值</th>
+<th style="text-align: right;">最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">CRIME</td>
+<td style="text-align: right;">0.1783</td>
+<td style="text-align: right;">34.0008</td>
+<td style="text-align: right;">35.1288</td>
+<td style="text-align: right;">68.8920</td>
+</tr>
+<tr>
+<td style="text-align: left;">INC</td>
+<td style="text-align: right;">4.477</td>
+<td style="text-align: right;">13.380</td>
+<td style="text-align: right;">14.375</td>
+<td style="text-align: right;">31.070</td>
+</tr>
+<tr>
+<td style="text-align: left;">HOVAL</td>
+<td style="text-align: right;">17.90</td>
+<td style="text-align: right;">33.50</td>
+<td style="text-align: right;">38.44</td>
+<td style="text-align: right;">96.40</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-2-5">2.3 用唯一标识连接几何与属性</h2>
+<h3 id="连接键与基数">2.3.1 连接键与基数</h3>
+<p>POLICE 用 <code>FIPS</code> 对 <code>FIPS</code>，例如县界属性表中的
+<code>28003</code> 与 CSV 中 <code>28003</code> 对应同一县
+Alcorn。Columbus 用 <code>POLYID</code> 对 <code>POLYID</code>，例如
+<code>1</code>
+对应同一街区。保留左侧图层的几何顺序，将右侧所需字段按键补齐。连接前检查两侧键的唯一性和缺失情况，连接后检查未匹配数与总行数。</p>
+<h3 id="workflow-original-vector">2.3.2 在 GeoDa 中按键合并</h3>
+<p>先打开县域边界，在属性表中选择 <strong>Merge</strong>，载入外部
+CSV。以关键值合并时，将当前图层和输入表的键都设为
+<code>FIPS</code>。如果图层已包含同名统计列，可只选择需要补充的字段，或先为外部字段命名。保存后核对
+<code>28003</code> 对应的 <code>POP</code> 为 32500。</p>
+<figure>
+<img src="fig/original-workflow/07.png"
+alt="GeoDa 按关键值合并的原项目界面" />
+<figcaption>图 2.5 GeoDa 按关键值合并的原项目界面</figcaption>
+</figure>
+<h3 id="在-r-中核对连接">2.3.3 在 R 中核对连接</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pol <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">&quot;data/police.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>csv <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/police.csv&quot;</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">FIPS =</span> <span class="st">&quot;character&quot;</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">as.character</span>(pol<span class="sc">$</span>FIPS)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(key), <span class="sc">!</span><span class="fu">anyNA</span>(csv<span class="sc">$</span>FIPS),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(key), <span class="sc">!</span><span class="fu">anyDuplicated</span>(csv<span class="sc">$</span>FIPS),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">setequal</span>(key, csv<span class="sc">$</span>FIPS))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>pol<span class="sc">$</span>POP_csv <span class="ot">&lt;-</span> csv<span class="sc">$</span>POP[<span class="fu">match</span>(key, csv<span class="sc">$</span>FIPS)]</span></code></pre></div>
+<h2 id="police-merge-gallery">2.4 POLICE 空间图层的属性连接</h2>
+<p>以 POLICE 县域数据为例，将 CSV 中的统计变量按 FIPS
+补充到边界图层。图解依次说明数据准备、属性连接和结果核对，图中的菜单和字段可在
+GeoDa 中对照查看。</p>
+<h3 id="police-join-inputs">2.4.1 边界图层与属性数据的准备</h3>
+<p>边界文件提供县域几何及其原有属性，外部 CSV
+提供待补充的统计列。先确认两份数据的观测单元都是县，载入边界后再检查地图与表格。</p>
+<ol type="1">
+<li><p><span
+id="步骤-1准备空间边界与属性数据"></span><strong>边界文件与属性数据的准备</strong></p>
+<p>将同名的 SHP、SHX、DBF、PRJ 放在同一目录，并确认外部 CSV 的位置。</p>
+<figure>
+<img src="fig/original-workflow/01.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/01-files.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span
+id="步骤-2连接空间边界文件"></span><strong>边界数据源的选择</strong></p>
+<p>在 GeoDa 的数据源窗口选择县界 Shapefile。</p>
+<figure>
+<img src="fig/original-workflow/02.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/02-connect.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span
+id="步骤-3确认导入-shapefile"></span><strong>空间图层的导入与核对</strong></p>
+<p>打开图层后核对县界是否完整，属性表是否有 82 行。</p>
+<figure>
+<img src="fig/original-workflow/03.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/03-open.svg" loading="lazy" alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+</ol>
+<h3 id="police-join-key">2.4.2 基于 FIPS 的属性连接</h3>
+<p>连接以县域标识为依据。两侧的 FIPS
+应具有一致的编码格式，且在各自表内唯一。选取外部统计列后，按键将其添加到对应县的记录。</p>
+<ol type="1">
+<li><p><span
+id="步骤-4从属性表启动合并"></span><strong>属性表的合并入口</strong></p>
+<p>打开属性表，由 Merge 进入合并对话框。</p>
+<figure>
+<img src="fig/original-workflow/04.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/04-merge-menu.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span id="步骤-5选择外部-csv"></span><strong>外部 CSV
+数据源的选择</strong></p>
+<p>选中提供统计属性的外部 CSV。</p>
+<figure>
+<img src="fig/original-workflow/05.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/05-csv-source.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span id="步骤-6检查-csv-字段类型"></span><strong>CSV
+字段类型的识别</strong></p>
+<p>检查 CSV 字段类型，县域代码按文本读入以保留前导零。</p>
+<figure>
+<img src="fig/original-workflow/06.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/06-csv-config.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span
+id="步骤-7配置按关键值合并"></span><strong>连接键的设置与匹配</strong></p>
+<p>按关键值匹配。当前图层和输入表都选择
+FIPS，两侧键在各自表中应唯一。</p>
+<figure>
+<img src="fig/original-workflow/07.png" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/07-keys.svg" loading="lazy" alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span
+id="步骤-8选择需要导入的变量"></span><strong>待合并属性字段的选取</strong></p>
+<p>只选择所需的统计列，避免重复引入已有字段。</p>
+<figure>
+<img src="fig/original-workflow/08.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/08-fields.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+</ol>
+<h3 id="police-join-output">2.4.3 合并结果的核对与导出</h3>
+<p>结果应保留 82
+个县及其几何。抽查连接键与属性值后，根据用途保存空间图层或导出统计表。</p>
+<ol type="1">
+<li><p><span
+id="步骤-9检查合并后的属性表"></span><strong>合并结果的核对</strong></p>
+<p>核对总行数及未匹配记录，抽查 Alcorn（28003）的 POP 是否为 32500。</p>
+<figure>
+<img src="fig/original-workflow/09.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/09-merged.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span
+id="步骤-10保存合并结果"></span><strong>合并图层的保存</strong></p>
+<p>另存包含已合并字段的空间数据集，关闭后重新打开核对。</p>
+<figure>
+<img src="fig/original-workflow/10.webp" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/10-save.svg" loading="lazy" alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+<li><p><span
+id="步骤-11导出空间与统计格式"></span><strong>空间数据与属性表的导出</strong></p>
+<p>空间文件保留几何与属性。CSV
+可单独用于统计软件，导出时保留连接键。</p>
+<figure>
+<img src="fig/original-workflow/11.png" loading="lazy"
+alt="GeoDa 原始截图" />
+<figcaption aria-hidden="true">GeoDa 原始截图</figcaption>
+</figure>
+<figure>
+<img src="fig/workflow/11-formats.svg" loading="lazy"
+alt="SVG 教学示意" />
+<figcaption aria-hidden="true">SVG 教学示意</figcaption>
+</figure></li>
+</ol>
+<h2 id="sec-2-6">2.5 空间权重的定义与构造</h2>
+<h3 id="邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</h3>
+<p>设 <span class="math inline">\(b_{ij}\)</span> 表示地区 <span
+class="math inline">\(i\)</span> 是否把 <span
+class="math inline">\(j\)</span> 视为邻居。二元邻接下，相邻为 1，其余为
+0，自身项 <span class="math inline">\(b_{ii}=0\)</span>。Queen
+接受共享边或共享顶点。Rook 要求共享边，因而只有角点接触的一对地区属于
+Queen 邻居。数值边界的缝隙、重复顶点与几何有效性都会影响软件判定。</p>
+<h3 id="sec-2-7">2.5.2 距离规则：阈值与最近邻</h3>
+<p>距离阈值法将给定距离内的单元视为邻居，可能产生没有邻居的单元。<span
+class="math inline">\(k\)</span> 近邻法为每个单元选取最近的 <span
+class="math inline">\(k\)</span> 个单元，关系可能具有方向性。对 POLICE
+可以先转换到适用于美国本土的投影，再以县的几何质心计算平面距离。</p>
+<h3 id="sec-2-8">2.5.3 GeoDa 与 R 的权重表示</h3>
+<p>在 GeoDa 的 <strong>Weights Manager → Create</strong> 选择唯一 ID
+与邻居规则。共享边界权重通常保存为 GAL，距离型权重可以保存为 GWT。R 中
+<code>nb</code> 存邻居索引，<code>listw</code>
+附带数值权重。行标准化令非空行的权重和为 1：</p>
+<p><span class="math display">\[w_{ij}=\frac{b_{ij}}{\sum_j
+b_{ij}}.\]</span></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(spdep)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>col <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">&quot;data/columbus.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 按原始平面几何判定相邻，保留原始数据文件及坐标声明。</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>col_planar <span class="ot">&lt;-</span> <span class="fu">st_set_crs</span>(col, <span class="cn">NA</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">as.character</span>(col<span class="sc">$</span>POLYID)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>queen <span class="ot">&lt;-</span> <span class="fu">poly2nb</span>(col_planar, <span class="at">queen =</span> <span class="cn">TRUE</span>, <span class="at">row.names =</span> ids)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>rook <span class="ot">&lt;-</span> <span class="fu">poly2nb</span>(col_planar, <span class="at">queen =</span> <span class="cn">FALSE</span>, <span class="at">row.names =</span> ids)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>wq <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(queen, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>pol <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">&quot;data/police.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>xy <span class="ot">&lt;-</span> <span class="fu">st_coordinates</span>(<span class="fu">st_centroid</span>(<span class="fu">st_geometry</span>(<span class="fu">st_transform</span>(pol, <span class="dv">5070</span>))))</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>knn5 <span class="ot">&lt;-</span> <span class="fu">knn2nb</span>(<span class="fu">knearneigh</span>(xy, <span class="at">k =</span> <span class="dv">5</span>), <span class="at">row.names =</span> <span class="fu">as.character</span>(pol<span class="sc">$</span>FIPS))</span></code></pre></div>
+<h3 id="columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与
+POLICE 五近邻的结果</h3>
+<p>在 GeoDa 为 Columbus 分别建立一阶 Queen、Rook，保存为
+<code>columbus-queen.gal</code> 和 <code>columbus-rook.gal</code>，在
+<strong>Connectivity Histogram</strong> 查看邻居数。为 POLICE 选择
+<strong>K Nearest Neighbors</strong>，设 <span
+class="math inline">\(k=5\)</span>，按原示例使用 <code>FIPSNO</code>
+保存为
+<code>police-5nn.gwt</code>。跨软件复现时，还要统一距离定义、投影、代表点与边界容差。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">权重</th>
+<th style="text-align: right;">地区数</th>
+<th style="text-align: right;">有方向的链接数</th>
+<th style="text-align: left;">邻居数范围</th>
+<th style="text-align: right;">平均邻居数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Columbus Queen</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">236</td>
+<td style="text-align: left;">2–10</td>
+<td style="text-align: right;">4.8163</td>
+</tr>
+<tr>
+<td style="text-align: left;">Columbus Rook</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">2–9</td>
+<td style="text-align: right;">4.0816</td>
+</tr>
+<tr>
+<td style="text-align: left;">POLICE 5NN（EPSG:5070）</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<p>236 与 200 都按有方向链接计数。一对互为邻居的街区贡献两条。POLICE 5NN
+每个县固定选 5
+个邻居，原网页的结果为非对称；分别比较规则下的邻居集合，比只比较链接总数更有解释力。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">card</span>(queen))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">card</span>(rook))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">card</span>(knn5) <span class="sc">==</span> <span class="dv">5</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">is.symmetric.nb</span>(knn5)</span></code></pre></div>
+<h3 id="读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID
+对齐</h3>
+<p>下面的示例读取 GeoDa 导出的 GAL。导出文件由读者通过 GeoDa
+创建，项目数据目录提供的是构造权重用的原始数据。使用 R 复现的
+<code>queen</code> 时，也可直接从核对邻居数开始。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="st">&quot;data/columbus-queen.gal&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">file.exists</span>(f))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>nb_geoda <span class="ot">&lt;-</span> <span class="fu">read.gal</span>(f)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>gal_ids <span class="ot">&lt;-</span> <span class="fu">attr</span>(nb_geoda, <span class="st">&quot;region.id&quot;</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">as.character</span>(col<span class="sc">$</span>POLYID)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(gal_ids), <span class="fu">setequal</span>(gal_ids, ids))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>col_gal <span class="ot">&lt;-</span> col[<span class="fu">match</span>(gal_ids, ids), ]</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">as.character</span>(col_gal<span class="sc">$</span>POLYID), gal_ids))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">card</span>(nb_geoda) <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>w_gal <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(nb_geoda, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(w_gal)</span></code></pre></div>
+<p>上例按 GAL 的 ID 顺序排列属性数据。Columbus 的 Queen
+参考结果没有孤岛，行标准化后 <span class="math inline">\(S_0\)</span> 为
+49。若其他图层存在孤岛，应先决定分析中如何处理；采用零空间滞后约定时，构造权重和后续检验应使用一致的设置。</p>
+<h2 id="sec-2-9">2.6 权重检查与专题地图</h2>
+<h3 id="id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</h3>
+<p>使用权重前，核对地区数、ID
+集合和顺序、邻居数、孤岛以及是否要求对称。对同一组数据重新排序后，权重中的
+ID
+也必须与变量顺序重新对齐。行标准化矩阵即使源于对称的二元邻接，也可能因邻居数不同而不对称。</p>
+<h3 id="sec-2-10">2.6.2 犯罪指标的分级展示</h3>
+<p>在 GeoDa 的 Map 菜单选择分位数等分级方式并选取
+<code>CRIME</code>。图例给出颜色与数值区间的对应关系。观察到成片颜色相近时，可据此提出空间关联问题，再用第三章的统计量考察。图示沿用原项目以
+Columbus 数据绘制的分级地图。</p>
+<figure>
+<img src="fig/columbus-crime.svg" alt="Columbus 的 CRIME 专题地图" />
+<figcaption>图 2.6 Columbus 的 CRIME 专题地图</figcaption>
+</figure>
+<figure>
+<img src="fig/police-crime.svg" loading="lazy"
+alt="POLICE 的 CRIME 专题地图" />
+<figcaption>图 2.7 POLICE 的 CRIME 专题地图</figcaption>
+</figure>
+<p>Columbus 与 POLICE
+可分别绘制五类地图、比较各自的空间分布。两图各自分级时，同一颜色未必代表相同数值区间。需要跨图比较数值时，应先确认变量单位一致并固定分类断点。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;fig&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">svg</span>(<span class="st">&quot;fig/columbus-crime-r.svg&quot;</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(col[<span class="st">&quot;CRIME&quot;</span>], <span class="at">breaks =</span> <span class="st">&quot;quantile&quot;</span>, <span class="at">nbreaks =</span> <span class="dv">5</span>, <span class="at">main =</span> <span class="st">&quot;Columbus CRIME&quot;</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dev.off</span>()</span></code></pre></div>
+<h3 id="geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">核对项目</th>
+<th style="text-align: left;">GeoDa</th>
+<th style="text-align: left;">R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">空间单元数量</td>
+<td style="text-align: left;">属性表行数</td>
+<td style="text-align: left;"><code>nrow()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Queen / Rook</td>
+<td style="text-align: left;">Weights Manager 的邻接选项</td>
+<td style="text-align: left;"><code>poly2nb()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">邻居数分布</td>
+<td style="text-align: left;">Connectivity Histogram</td>
+<td style="text-align: left;"><code>table(card(queen))</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">5 近邻</td>
+<td style="text-align: left;">K Nearest Neighbors</td>
+<td style="text-align: left;"><code>knearneigh()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">行标准化</td>
+<td style="text-align: left;">分析采用的权重配置</td>
+<td style="text-align: left;"><code>nb2listw(style = "W")</code></td>
+</tr>
+</tbody>
+</table>
+<p>结果不一致时，先按地区 ID 对照每个地区的邻居
+ID，再判断差异来自邻接规则、排序还是容差。</p>
+<h3 id="常见问题与排查">2.6.4 常见问题与排查</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">现象</th>
+<th style="text-align: left;">检查方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">找不到数据源</td>
+<td style="text-align: left;">从项目根目录核对相对路径，使用
+<code>file.exists()</code> 检查。</td>
+</tr>
+<tr>
+<td style="text-align: left;">没有几何列或只显示表格</td>
+<td style="text-align: left;">重新打开 <code>.shp</code>
+并检查同名配套文件。</td>
+</tr>
+<tr>
+<td style="text-align: left;">地图为空或图层位置异常</td>
+<td
+style="text-align: left;">核对空几何、有效性以及坐标声明和范围。</td>
+</tr>
+<tr>
+<td style="text-align: left;">权重行数相同但结果异常</td>
+<td style="text-align: left;">按唯一 ID
+核对数据和权重的顺序，并检查是否使用不同数据子集。</td>
+</tr>
+<tr>
+<td style="text-align: left;">5NN 不对称</td>
+<td
+style="text-align: left;">检查被选为近邻的一方是否也选回原地区；仅在方法要求时对称化。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="visualization-original-vector">2.7 完整数据的可视化展示：GeoDa
+原图与 SVG 对照</h2>
+<p>POLICE
+属性合并后，可分别观察单变量分布、多变量关联和条件分组。原始截图记录
+GeoDa 的设置与结果，SVG 用同一套数据重新绘制统计关系。条件地图一节的 SVG
+表示分组统计，地理分面以 GeoDa 原图为准。</p>
+<h3 id="平行坐标图">2.7.1 平行坐标图</h3>
+<p>POLICE、INC、CRIME 标准化后观察各县差异。</p>
+<figure>
+<img src="fig/original-visualization/01.webp" loading="lazy"
+alt="原图 01" />
+<figcaption>图 2.8 原图 01</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/01.svg" loading="lazy"
+alt="SVG 重绘 01" />
+<figcaption>图 2.9 SVG 重绘 01</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/02.webp" loading="lazy"
+alt="原图 02" />
+<figcaption>图 2.10 原图 02</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/02.svg" loading="lazy"
+alt="SVG 重绘 02" />
+<figcaption>图 2.11 SVG 重绘 02</figcaption>
+</figure>
+<h3 id="气泡图">2.7.2 气泡图</h3>
+<p>INC × CRIME，气泡大小由 AREA 表示。</p>
+<figure>
+<img src="fig/original-visualization/03.webp" loading="lazy"
+alt="原图 03" />
+<figcaption>图 2.12 原图 03</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/03.svg" loading="lazy"
+alt="SVG 重绘 03" />
+<figcaption>图 2.13 SVG 重绘 03</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/04.webp" loading="lazy"
+alt="原图 04" />
+<figcaption>图 2.14 原图 04</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/04.svg" loading="lazy"
+alt="SVG 重绘 04" />
+<figcaption>图 2.15 SVG 重绘 04</figcaption>
+</figure>
+<h3 id="三维散点图">2.7.3 三维散点图</h3>
+<p>INC、POLICE 与 CRIME 的三维关系。</p>
+<figure>
+<img src="fig/original-visualization/05.webp" loading="lazy"
+alt="原图 05" />
+<figcaption>图 2.16 原图 05</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/05.svg" loading="lazy"
+alt="SVG 重绘 05" />
+<figcaption>图 2.17 SVG 重绘 05</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/06.webp" loading="lazy"
+alt="原图 06" />
+<figcaption>图 2.18 原图 06</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/06.svg" loading="lazy"
+alt="SVG 重绘 06" />
+<figcaption>图 2.19 SVG 重绘 06</figcaption>
+</figure>
+<h3 id="散点图">2.7.4 散点图</h3>
+<p>INC 与 CRIME 的线性关系。</p>
+<figure>
+<img src="fig/original-visualization/07.webp" loading="lazy"
+alt="原图 07" />
+<figcaption>图 2.20 原图 07</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/07.svg" loading="lazy"
+alt="SVG 重绘 07" />
+<figcaption>图 2.21 SVG 重绘 07</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/08.webp" loading="lazy"
+alt="原图 08" />
+<figcaption>图 2.22 原图 08</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/08.svg" loading="lazy"
+alt="SVG 重绘 08" />
+<figcaption>图 2.23 SVG 重绘 08</figcaption>
+</figure>
+<h3 id="散点图矩阵">2.7.5 散点图矩阵</h3>
+<p>POLICE、POP、TAX、INC、UNEMP 的成对关系。</p>
+<figure>
+<img src="fig/original-visualization/09.webp" loading="lazy"
+alt="原图 09" />
+<figcaption>图 2.24 原图 09</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/09.svg" loading="lazy"
+alt="SVG 重绘 09" />
+<figcaption>图 2.25 SVG 重绘 09</figcaption>
+</figure>
+<h3 id="条件地图">2.7.6 条件地图</h3>
+<p>按 INC 与 POLICE 分组观察 CRIME 分布（示意分面统计）。</p>
+<figure>
+<img src="fig/original-visualization/10.webp" loading="lazy"
+alt="原图 10" />
+<figcaption>图 2.26 原图 10</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/10.svg" loading="lazy"
+alt="SVG 重绘 10" />
+<figcaption>图 2.27 SVG 重绘 10</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/11.webp" loading="lazy"
+alt="原图 11" />
+<figcaption>图 2.28 原图 11</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/11.svg" loading="lazy"
+alt="SVG 重绘 11" />
+<figcaption>图 2.29 SVG 重绘 11</figcaption>
+</figure>
+<h3 id="条件散点图">2.7.7 条件散点图</h3>
+<p>按 INC 和 POLICE 三分位分组观察 UNEMP 与 TAX。</p>
+<figure>
+<img src="fig/original-visualization/12.webp" loading="lazy"
+alt="原图 12" />
+<figcaption>图 2.30 原图 12</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/12.svg" loading="lazy"
+alt="SVG 重绘 12" />
+<figcaption>图 2.31 SVG 重绘 12</figcaption>
+</figure>
+<h3 id="条件箱线图">2.7.8 条件箱线图</h3>
+<p>按 INC 和 POLICE 分组比较 UNEMP。</p>
+<figure>
+<img src="fig/original-visualization/13.webp" loading="lazy"
+alt="原图 13" />
+<figcaption>图 2.32 原图 13</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/13.svg" loading="lazy"
+alt="SVG 重绘 13" />
+<figcaption>图 2.33 SVG 重绘 13</figcaption>
+</figure>
+<h3 id="条件直方图">2.7.9 条件直方图</h3>
+<p>按 INC 和 POLICE 分组比较 UNEMP。</p>
+<figure>
+<img src="fig/original-visualization/14.webp" loading="lazy"
+alt="原图 14" />
+<figcaption>图 2.34 原图 14</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/14.svg" loading="lazy"
+alt="SVG 重绘 14" />
+<figcaption>图 2.35 SVG 重绘 14</figcaption>
+</figure>
+<h3 id="箱线图">2.7.10 箱线图</h3>
+<p>INC 的分布与离群值。</p>
+<figure>
+<img src="fig/original-visualization/15.webp" loading="lazy"
+alt="原图 15" />
+<figcaption>图 2.36 原图 15</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/15.svg" loading="lazy"
+alt="SVG 重绘 15" />
+<figcaption>图 2.37 SVG 重绘 15</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/16.webp" loading="lazy"
+alt="原图 16" />
+<figcaption>图 2.38 原图 16</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/16.svg" loading="lazy"
+alt="SVG 重绘 16" />
+<figcaption>图 2.39 SVG 重绘 16</figcaption>
+</figure>
+<h3 id="直方图">2.7.11 直方图</h3>
+<p>INC 的频数分布。</p>
+<figure>
+<img src="fig/original-visualization/17.webp" loading="lazy"
+alt="原图 17" />
+<figcaption>图 2.40 原图 17</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/17.svg" loading="lazy"
+alt="SVG 重绘 17" />
+<figcaption>图 2.41 SVG 重绘 17</figcaption>
+</figure>
+<figure>
+<img src="fig/original-visualization/18.webp" loading="lazy"
+alt="原图 18" />
+<figcaption>图 2.42 原图 18</figcaption>
+</figure>
+<figure>
+<img src="fig/vector-visualization/18.svg" loading="lazy"
+alt="SVG 重绘 18" />
+<figcaption>图 2.43 SVG 重绘 18</figcaption>
+</figure>
+<h2 id="本章小结">2.8 本章小结</h2>
+<p>几何描述观测位于哪里，连接键指明统计值属于哪个观测，权重规则定义观测之间如何关联。只有几何、属性和权重指向同一组地区，空间滞后和
+Moran 指数才有明确解释。</p>
+</article>
+<nav class="book-pager" aria-label="前后章"><a href="01-geoda-interface.html">← GeoDa 软件界面与基础操作</a><a href="03-spatial-autocorrelation.html">空间自相关：空间滞后与 Moran 指数 →</a></nav></main></div>
+<script>
+document.querySelectorAll('.operation-path').forEach((path) => {
+  const frames = Array.from(path.querySelectorAll('.path-frame'));
+  const picker = document.createElement('div');
+  picker.className = 'path-picker';
+  const controls = document.createElement('div');
+  controls.className = 'path-controls';
 
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>第二章 导入空间数据与空间权重 | 空间计量经济学</title><link href="style.css" rel="stylesheet"/><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"],["$","$"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script><script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script></head><body><header><button aria-label="展开目录" id="menu-toggle">☰</button><b>空间计量经济学</b><a href="index.html">首页</a><a href="01-geoda-interface.html">第一章</a><a href="02-spatial-data-weights.html">第二章</a><a href="03-spatial-autocorrelation.html">第三章</a><span style="margin-left:auto;font-size:12px;color:#789">GeoDa × R · 实操讲义</span></header><div class="layout"><nav aria-label="课程目录" class="sidebar"><a class="chapter" href="index.html">⌂ 课程首页</a><details open=""><summary>第一章 · GeoDa 界面</summary><a href="01-geoda-interface.html">进入第一章</a></details><details open=""><summary>第二章 · 数据与权重</summary><a href="02-spatial-data-weights.html">进入第二章</a><a class="sub" href="#s2.1">学习目标与实验准备</a><a class="sub" href="#s2.2">认识 Columbus 与 POLICE 数据</a><a class="sub" href="#s2.3">实验一：GeoDa 导入 Shapefile</a><a class="sub" href="#s2.4">实验二：查看属性表与 ID</a><a class="sub" href="#s2.workflow">专项：边界与 CSV 合并（11 步）</a><a class="sub" href="#s2.5">实验三：制作犯罪率专题地图</a><a class="sub" href="#s2.6">实验四：创建 Queen 与 Rook 权重</a><a class="sub" href="#s2.7">实验五：创建 5 近邻权重</a><a class="sub" href="#s2.8">实验六：R 读取与复现空间权重</a><a class="sub" href="#s2.9">实验七：检查权重与数据是否匹配</a><a class="sub" href="#s2.10">GeoDa 与 R 结果对照</a><a class="sub" href="#s2.11">常见报错与排查</a><a class="sub" href="#s2.12">实验作业与验收</a><a class="sub" href="#s2.13">2.13 完整数据可视化（原图与 SVG）</a></details><details open=""><summary>第三章 · 空间自相关</summary><a href="03-spatial-autocorrelation.html">进入第三章</a><a class="sub" href="03-spatial-autocorrelation.html#s3.1">3.1 学习目标与本章路线</a><a class="sub" href="03-spatial-autocorrelation.html#s3.2">3.2 准备数据与空间权重</a><a class="sub" href="03-spatial-autocorrelation.html#s3.3">3.3 从邻接表 nb 到权重对象 listw</a><a class="sub" href="03-spatial-autocorrelation.html#s3.4">3.4 全局 Moran 指数：公式与检验框架</a><a class="sub" href="03-spatial-autocorrelation.html#s3.5">3.5 实验一：正态与随机化推断（Columbus）</a><a class="sub" href="03-spatial-autocorrelation.html#s3.6">3.6 实验二：置换检验与参考分布</a><a class="sub" href="03-spatial-autocorrelation.html#s3.7">3.7 实验三：POLICE 数据的空间自相关</a><a class="sub" href="03-spatial-autocorrelation.html#s3.8">3.8 实验四：构建空间滞后变量</a><a class="sub" href="03-spatial-autocorrelation.html#s3.9">3.9 实验五：Moran 散点图</a><a class="sub" href="03-spatial-autocorrelation.html#s3.10">3.10 GeoDa 对照操作</a><a class="sub" href="03-spatial-autocorrelation.html#s3.11">3.11 常见报错与排查</a><a class="sub" href="03-spatial-autocorrelation.html#s3.12">3.12 实验作业与验收</a></details></nav><main><article><span class="pill">第二章 · 实操优先 · GeoDa + R</span><h1>第二章 导入空间数据与构建空间权重</h1><p>本章采用真实 Columbus（49 个社区）和 POLICE（82 个地区）数据，完成从打开地图、检查地区 ID、绘制专题图，到构建 Queen/Rook/5NN 空间权重并在 R 中复现的完整工作流。</p><div class="callout"><b>操作路径</b>：GeoDa 打开 Shapefile → 查看属性表 → 绘制 CRIME 地图 → 创建 GAL/GWT → R 复现 → 比较和验收。不同 GeoDa 版本菜单名称可能略有差异。</div><section><h2 id="s2.1">2.1 学习目标与实验准备</h2><p>学完后应能独立打开空间数据，识别唯一地区 ID，说明 Queen、Rook、5NN 的差别，保存权重并使用 R 检查空间邻接。</p><table><tr><th>软件</th><th>用途</th></tr><tr><td>GeoDa</td><td>图形界面操作、专题地图、创建权重文件</td></tr><tr><td>R + sf + spdep</td><td>可重复地读取数据、构造和核对权重</td></tr></table><p>先下载本项目 <code>data/</code> 中的 Shapefile 配套文件。<strong>.shp、.shx、.dbf、.prj 必须保存在同一个文件夹。</strong></p></section><section><h2 id="s2.2">2.2 认识 Columbus 与 POLICE 数据</h2><figure class="figure"><img alt="Columbus：49 个空间单元边界（矢量图）" loading="lazy" src="fig/columbus-boundaries.svg"/><figcaption>Columbus：49 个空间单元边界（矢量图）</figcaption></figure><figure class="figure"><img alt="POLICE：82 个空间单元边界（矢量图）" loading="lazy" src="fig/police-boundaries.svg"/><figcaption>POLICE：82 个空间单元边界（矢量图）</figcaption></figure><table><tr><th>数据</th><th>地区数</th><th>核心字段</th><th>用途</th></tr><tr><td>Columbus</td><td>49</td><td>POLYID、CRIME、INC、HOVAL</td><td>邻接、地图和后续 Moran 检验</td></tr><tr><td>POLICE</td><td>82</td><td>FIPSNO、CRIME、POLICE、INC</td><td>GAL/GWT 和地区 ID 对照</td></tr></table><p>两组数据是不同地区与不同空间划分，不能直接合并权重。字段和地区数已从上传的 Shapefile 检查。</p></section><section><h2 id="s2.3">2.3 实验一：GeoDa 导入 Shapefile</h2><h3 id="s2.3.1">2.3.1 打开文件</h3><ol><li>启动 GeoDa，点击打开数据源的按钮（通常是 Open）。</li><li>选择 <code>data/columbus.shp</code>，确认读取。</li><li>等待出现 Columbus 多边形地图，检查没有缺失几何或空白图层。</li><li>重复打开 <code>data/police.shp</code>，观察两份数据的区域数量差异。</li></ol><div class="callout warn">如果只选中 CSV，GeoDa 可能只显示表格而没有空间边界。请使用 Shapefile，并保持相关文件同目录。</div></section><section><h2 id="s2.4">2.4 实验二：查看属性表与 ID</h2><h3 id="s2.4.1">2.4.1 检查地区标识</h3><ol><li>打开 Table（属性表）。</li><li>找到 Columbus 的 <code>POLYID</code>，POLICE 的 <code>FIPSNO</code>。</li><li>检查字段无缺失且没有重复 ID。</li><li>核对 CRIME、INC 等变量是否为数值。</li></ol><pre><code>library(sf)
-col &lt;- st_read("data/columbus.shp", quiet = TRUE)
-pol &lt;- st_read("data/police.shp", quiet = TRUE)
-stopifnot(nrow(col) == 49, nrow(pol) == 82)
-stopifnot(!anyDuplicated(col$POLYID), !anyDuplicated(pol$FIPSNO))
-summary(col[, c("CRIME", "INC", "HOVAL")])</code></pre><div class="r-output"><div class="r-output-title">R 输出：读取检查与描述统计</div><pre>     CRIME              INC             HOVAL                geometry 
- Min.   : 0.1783   Min.   : 4.477   Min.   :17.90   POLYGON      :49  
- 1st Qu.:20.0485   1st Qu.: 9.963   1st Qu.:25.70   epsg:4326    : 0  
- Median :34.0008   Median :13.380   Median :33.50   +proj=long...: 0  
- Mean   :35.1288   Mean   :14.375   Mean   :38.44                     
- 3rd Qu.:48.5855   3rd Qu.:18.324   3rd Qu.:43.30                     
- Max.   :68.8920   Max.   :31.070   Max.   :96.40                     
-# stopifnot() 全部通过：col 49 行、pol 82 行，POLYID 与 FIPSNO 均无重复</pre></div><p>解释：权重的邻居位置必须对应数据行顺序；只检查行数相同是不够的。</p></section><section><h2 id="s2.workflow">2.A 专项实操：POLICE 边界与 CSV 属性合并（11 步）</h2><p>以下流程依据团队新增的 11 张 GeoDa 操作截图整理，每一步同时保留 GeoDa 原始操作截图和 SVG 教学示意图；先看原图操作，再用 SVG 理解关键步骤。实际按钮和菜单以安装的 GeoDa 版本为准。重点是按 <code>FIPS</code> 关联 82 个县域的边界与统计属性。</p><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 1 准备空间边界与属性数据" loading="lazy" src="fig/original-workflow/01.webp"/><figcaption>步骤 1 · GeoDa 原始截图：准备空间边界与属性数据（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤01：准备空间边界与属性数据" loading="lazy" src="fig/workflow/01-files.svg"/><figcaption>步骤示意 SVG · 步骤 1：准备空间边界与属性数据。边界文件包含 shp、shx、dbf、prj；CSV 保存统计属性。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 2 连接空间边界文件" loading="lazy" src="fig/original-workflow/02.webp"/><figcaption>步骤 2 · GeoDa 原始截图：连接空间边界文件（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤02：连接空间边界文件" loading="lazy" src="fig/workflow/02-connect.svg"/><figcaption>步骤示意 SVG · 步骤 2：连接空间边界文件。选择边界文件，不能先把 CSV 当作空间边界。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 3 确认导入 Shapefile" loading="lazy" src="fig/original-workflow/03.webp"/><figcaption>步骤 3 · GeoDa 原始截图：确认导入 Shapefile（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤03：确认导入 Shapefile" loading="lazy" src="fig/workflow/03-open.svg"/><figcaption>步骤示意 SVG · 步骤 3：确认导入 Shapefile。导入后检查地图和 82 个县域。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 4 从属性表启动合并" loading="lazy" src="fig/original-workflow/04.webp"/><figcaption>步骤 4 · GeoDa 原始截图：从属性表启动合并（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤04：从属性表启动合并" loading="lazy" src="fig/workflow/04-merge-menu.svg"/><figcaption>步骤示意 SVG · 步骤 4：从属性表启动合并。进入按关键值合并数据的对话框。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 5 选择外部 CSV" loading="lazy" src="fig/original-workflow/05.webp"/><figcaption>步骤 5 · GeoDa 原始截图：选择外部 CSV（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤05：选择外部 CSV" loading="lazy" src="fig/workflow/05-csv-source.svg"/><figcaption>步骤示意 SVG · 步骤 5：选择外部 CSV。外部 CSV 只提供统计属性，不包含多边形边界。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 6 检查 CSV 字段类型" loading="lazy" src="fig/original-workflow/06.webp"/><figcaption>步骤 6 · GeoDa 原始截图：检查 CSV 字段类型（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤06：检查 CSV 字段类型" loading="lazy" src="fig/workflow/06-csv-config.svg"/><figcaption>步骤示意 SVG · 步骤 6：检查 CSV 字段类型。检查 FIPS 是否正确读取；然后点击确定。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 7 配置按关键值合并" loading="lazy" src="fig/original-workflow/07.png"/><figcaption>步骤 7 · GeoDa 原始截图：配置按关键值合并（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤07：配置按关键值合并" loading="lazy" src="fig/workflow/07-keys.svg"/><figcaption>步骤示意 SVG · 步骤 7：配置按关键值合并。两侧键值应唯一且格式一致，不能仅凭行顺序合并。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 8 选择需要导入的变量" loading="lazy" src="fig/original-workflow/08.webp"/><figcaption>步骤 8 · GeoDa 原始截图：选择需要导入的变量（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤08：选择需要导入的变量" loading="lazy" src="fig/workflow/08-fields.svg"/><figcaption>步骤示意 SVG · 步骤 8：选择需要导入的变量。避免重复导入已有的 FIPS，保留用于分析的统计变量。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 9 检查合并后的属性表" loading="lazy" src="fig/original-workflow/09.webp"/><figcaption>步骤 9 · GeoDa 原始截图：检查合并后的属性表（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤09：检查合并后的属性表" loading="lazy" src="fig/workflow/09-merged.svg"/><figcaption>步骤示意 SVG · 步骤 9：检查合并后的属性表。核对合并前后都是 82 行，并抽查 FIPS 与变量值。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 10 保存合并结果" loading="lazy" src="fig/original-workflow/10.webp"/><figcaption>步骤 10 · GeoDa 原始截图：保存合并结果（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤10：保存合并结果" loading="lazy" src="fig/workflow/10-save.svg"/><figcaption>步骤示意 SVG · 步骤 10：保存合并结果。合并后先保存工作成果，不要只停留在当前会话。</figcaption></figure><figure class="figure comparison original-workflow"><img alt="GeoDa 原始操作截图：步骤 11 导出空间与统计格式" loading="lazy" src="fig/original-workflow/11.png"/><figcaption>步骤 11 · GeoDa 原始截图：导出空间与统计格式（真实软件界面）</figcaption></figure><figure class="figure"><img alt="步骤11：导出空间与统计格式" loading="lazy" src="fig/workflow/11-formats.svg"/><figcaption>步骤示意 SVG · 步骤 11：导出空间与统计格式。分别保存空间数据和属性表；CSV 本身不保存面几何。</figcaption></figure><div class="callout"><b>验收：</b>合并后仍为 82 行；FIPS 唯一且与原表匹配；CRIME、INC 等属性没有错位；另存的 Shapefile 配套文件齐全，CSV 可单独读取。<b>注意：</b>仅保存 CSV 不会保留空间几何。</div></section><section><h2 id="s2.5">2.5 实验三：制作犯罪率专题地图</h2><h3 id="s2.5.1">2.5.1 GeoDa 操作</h3><ol><li>打开 Columbus 地图，选择 Map 菜单下的专题地图分类工具。</li><li>变量选择 <code>CRIME</code>，分类方式先使用 Quantile（分位数）。</li><li>记录分类数（建议 5 类）并保存图像。</li><li>在 POLICE 上重复，比较两份数据的颜色分布，不要直接比较不同数据的色阶绝对值。</li></ol><figure class="figure"><img alt="Columbus：CRIME 专题地图（由上传数据生成的 SVG）" loading="lazy" src="fig/columbus-crime.svg"/><figcaption>Columbus：CRIME 专题地图（由上传数据生成的 SVG）</figcaption></figure><figure class="figure"><img alt="POLICE：CRIME 专题地图（由上传数据生成的 SVG）" loading="lazy" src="fig/police-crime.svg"/><figcaption>POLICE：CRIME 专题地图（由上传数据生成的 SVG）</figcaption></figure><pre><code>library(sf)
-col &lt;- st_read("data/columbus.shp", quiet = TRUE)
-plot(col["CRIME"], main = "Columbus crime")
-# 输出矢量图
-svg("fig/columbus-crime-r.svg", width = 8, height = 6)
-plot(col["CRIME"], main = "Columbus crime")
-dev.off()</code></pre><p><strong>运行说明：</strong>这段代码会弹出 R 图形窗口显示 Columbus 的 CRIME 分级设色图，并在项目根目录的 <code>fig/</code> 下写出 <code>columbus-crime-r.svg</code>（网页 2.5.1 节中的 <code>fig/columbus-crime.svg</code> 是同一数据的矢量图示例）。若想直接在内置查看窗口看结果，把 <code>svg(...)</code> 和 <code>dev.off()</code> 两行去掉即可。</p><p>课堂讨论：颜色相近说明数值分类接近，不自动说明地区间存在因果作用。</p></section><section><h2 id="s2.6">2.6 实验四：创建 Queen 与 Rook 权重</h2><h3 id="s2.6.1">2.6.1 GeoDa 操作</h3><ol><li>在 GeoDa 打开 Columbus 数据，进入 Weights Manager（空间权重管理）。</li><li>选择 Create，新建 Contiguity 权重。</li><li>地区 ID 选择 <code>POLYID</code>，先选 Queen（一阶），保存为 <code>columbus-queen.gal</code>。</li><li>重复一次，选择 Rook（一阶），保存为 <code>columbus-rook.gal</code>。</li><li>打开 Connectivity Histogram，记录最小、最大、平均邻居数。</li></ol><p><strong>Queen</strong>：共边或共点视为邻居；<strong>Rook</strong>：仅共边视为邻居。由于几何边界及软件精度设置，GeoDa 和 R 的邻接数可能有细微差异，应逐一核对。</p><pre><code>library(sf)
-library(spdep)
-col &lt;- st_read("data/columbus.shp", quiet = TRUE)
-nb_q &lt;- poly2nb(col, queen = TRUE, row.names = as.character(col$POLYID))
-nb_r &lt;- poly2nb(col, queen = FALSE, row.names = as.character(col$POLYID))
-summary(nb_q)
-summary(nb_r)
-stopifnot(length(nb_q) == nrow(col))
-w_q &lt;- nb2listw(nb_q, style = "W", zero.policy = TRUE)
-summary(w_q)</code></pre><div class="r-output"><div class="r-output-title">R 输出：Queen、Rook 邻接表与行标准化权重</div><pre>Neighbour list object:            # nb_q (Queen)
-Number of regions: 49 
-Number of nonzero links: 236 
-Percentage nonzero weights: 9.829238 
-Average number of links: 4.816327 
-Link number distribution:
- 2  3  4  5  6  7  8  9 10 
- 5  9 12  5  9  3  4  1  1 
-5 least connected regions: 1 6 42 46 47 with 2 links
-1 most connected region: 20 with 10 links
+  function button(label, action) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.textContent = label;
+    element.addEventListener('click', action);
+    return element;
+  }
 
-Neighbour list object:            # nb_r (Rook)
-Number of regions: 49 
-Number of nonzero links: 200 
-Percentage nonzero weights: 8.329863 
-Average number of links: 4.081633 
-Link number distribution:
- 2  3  4  5  6  7  9 
- 7 10 17  8  3  3  1 
-7 least connected regions: 1 6 31 39 42 46 47 with 2 links
-1 most connected region: 20 with 9 links
+  const previous = button('上一步', () => jump(index - 1));
+  const next = button('下一步', () => jump(index + 1));
+  const play = button('播放动画', toggle);
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  const steps = frames.map((frame, position) => {
+    const name = frame.dataset.step;
+    const step = button(name, () => jump(position));
+    picker.append(step);
+    return step;
+  });
+  controls.append(play, previous, next, status);
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', '选择操作步骤');
+  const stage = path.querySelector('.path-frames');
+  stage.before(picker);
+  stage.after(controls);
 
-Characteristics of weights list object:   # w_q
-Neighbour list object:
-Number of regions: 49 
-Number of nonzero links: 236 
-Percentage nonzero weights: 9.829238 
-Average number of links: 4.816327 
-Weights style: W 
-Weights constants summary:
-   n   nn S0       S1       S2
-W 49 2401 49 22.75119 203.7091</pre></div><div class="callout"><b>检查点：</b>逐个地区比较 Queen 与 Rook 邻居数；Queen 的邻居集合一般包含 Rook 的邻居集合，但实际输出仍要核对。</div></section><section><h2 id="s2.7">2.7 实验五：创建 5 近邻权重</h2><h3 id="s2.7.1">2.7.1 POLICE 的 5NN</h3><ol><li>打开 POLICE 数据，在 Weights Manager 中选择距离型权重。</li><li>选择 K Nearest Neighbors，设置 <code>k=5</code>。</li><li>ID 选择 <code>FIPSNO</code>，输出 <code>police-5nn.gwt</code>。</li><li>检查每个地区有 5 个有向邻居，记录权重可能不对称。</li></ol><pre><code>library(sf)
-library(spdep)
-pol &lt;- st_read("data/police.shp", quiet = TRUE)
-# 经纬度数据先投影到适合当地的平面坐标系，避免把经纬度当作米
-pol_m &lt;- st_transform(pol, 5070)
-xy &lt;- st_coordinates(st_centroid(st_geometry(pol_m)))
-nb5 &lt;- knn2nb(knearneigh(xy, k = 5), row.names = as.character(pol$FIPSNO))
-stopifnot(all(card(nb5) == 5))
-is.symmetric.nb(nb5)
-summary(nb5)</code></pre><div class="r-output"><div class="r-output-title">R 输出：POLICE 5 近邻权重（EPSG:5070 投影）</div><pre>[1] FALSE                       # is.symmetric.nb(nb5)：A 的邻居不一定把 A 当邻居
-Neighbour list object:
-Number of regions: 82 
-Number of nonzero links: 410 
-Percentage nonzero weights: 6.097561 
-Average number of links: 5 
-Non-symmetric neighbours list
-Link number distribution:
- 5 
-82 
-# 82 个县各有 5 个邻居（table(card(nb5)) 全为 5）；与 Rook 的 402 条有向链接不同</pre></div><p>注意：kNN 的距离、坐标投影和并列距离处理会影响邻居选择。GeoDa 与 R 的结果不一致时先检查坐标系及距离定义。</p></section><section><h2 id="s2.8">2.8 实验六：R 读取与复现空间权重</h2><h3 id="s2.8.1">2.8.1 读取 GeoDa 导出的 GAL</h3><p>完成 GeoDa 导出后，将 GAL/GWT 文件放在 <code>data/</code> 中。以下代码只在文件确实存在时执行。</p><pre><code>library(spdep)
-f &lt;- "data/columbus-queen.gal"
-stopifnot(file.exists(f))
-nb_geoda &lt;- read.gal(f)
-summary(nb_geoda)
-# 先核对 GAL 中的地区 ID 与原始数据，再决定是否重新排序
-head(attr(nb_geoda, "region.id"))</code></pre><div class="callout warn"><b>说明：</b>本仓库的 <code>data/</code> 中没有预置 <code>columbus-queen.gal</code>，需要你先在 GeoDa 的 Weights Manager 中导出 GAL 后再运行这段代码；否则 <code>stopifnot(file.exists(f))</code> 会报错。若暂时没有 GAL 文件，可以直接用 2.6 节的 <code>nb_q</code> 代替 <code>nb_geoda</code> 继续后面的行标准化和检查。</div><h3 id="s2.8.2">2.8.2 行标准化权重</h3><p>二元邻接矩阵记为 B，行标准化后每个有邻居地区的权重行和为 1：</p><div class="math-block">\[w_{ij}=\frac{b_{ij}}{\sum_j b_{ij}}\]</div><p>其中 \(b_{ij}\) 是二元邻接矩阵的元素（相邻为 1，否则为 0），\(\sum_j b_{ij}\) 是第 \(i\) 个地区的邻居个数；除法按行进行，所以每个有邻居地区的权重之和都等于 1。</p><pre><code>w &lt;- nb2listw(nb_geoda, style = "W", zero.policy = TRUE)
-summary(w)
-# 检查是否存在无邻居地区
-which(card(nb_geoda) == 0)</code></pre><p><strong>输出怎么读：</strong><code>summary(w)</code> 应显示 <code>Weights style: W</code> 和 <code>Weights constants summary</code>（<code>S0</code> 等于地区数 49，<code>S1</code>、<code>S2</code> 见 2.6 节 R 输出）；<code>which(card(nb_geoda) == 0)</code> 返回 <code>integer(0)</code> 表示没有孤岛地区。若返回非空，说明这些地区没有邻居，后续计算 Moran's I 时需要 <code>zero.policy = TRUE</code> 或先处理孤岛。</p></section><section><h2 id="s2.9">2.9 实验七：检查权重与数据是否匹配</h2><p>空间权重不能只凭文件名判断正确。至少核对地区数、ID 集合、行顺序、孤岛、对称性与坐标系统。</p><pre><code>ids &lt;- as.character(col$POLYID)
-nb_ids &lt;- attr(nb_q, "region.id")
-stopifnot(identical(ids, nb_ids))
-stopifnot(length(nb_q) == nrow(col))
-print(table(card(nb_q)))
-print(is.symmetric.nb(nb_q))
-# 对于不同排序的外部 GAL，必须按 ID 重排数据或邻接，不能盲目套用</code></pre><div class="r-output"><div class="r-output-title">R 输出：权重与数据匹配检查</div><pre> 2  3  4  5  6  7  8  9 10 
- 5  9 12  5  9  3  4  1  1 
-[1] TRUE
-# stopifnot(identical(ids, nb_ids)) 与 length(nb_q) == nrow(col) 均通过
-# 结论：region.id 与 POLYID 顺序一致、无孤岛、Queen 邻接对称</pre></div><div class="callout warn">若 GeoDa 导出文件与 R 构造结果不完全相同，先比较每个地区的邻居 ID，而不是直接比较矩阵行号。</div></section><section><h2 id="s2.10">2.10 GeoDa 与 R 结果对照</h2><table><tr><th>比较项目</th><th>GeoDa</th><th>R</th></tr><tr><td>空间单元数量</td><td>Table 行数</td><td><code>nrow()</code></td></tr><tr><td>Queen/Rook</td><td>Weights Manager</td><td><code>poly2nb()</code></td></tr><tr><td>邻居数量</td><td>Connectivity Histogram</td><td><code>card()</code></td></tr><tr><td>5NN</td><td>K Nearest Neighbors</td><td><code>knearneigh()</code></td></tr><tr><td>行标准化</td><td>权重配置</td><td><code>nb2listw(style="W")</code></td></tr></table><p>请填写实际观察到的邻居数，不要把不同软件版本、不同投影下的数值预设为完全一致。</p></section><section><h2 id="s2.11">2.11 常见报错与排查</h2><table><tr><th>报错/现象</th><th>原因与修复</th></tr><tr><td><code>no simple features geometry column present</code></td><td>将普通属性表误当作 sf 对象；直接读取本章提供的 <code>.shp</code>。</td></tr><tr><td><code>dsn must point to a source</code></td><td>文件路径不存在；先检查 <code>file.exists()</code>。</td></tr><tr><td>地图为空</td><td>检查 shp/shx/dbf/prj 是否同目录、几何是否有效。</td></tr><tr><td>权重长度不一致</td><td>数据过滤、排序或 ID 不匹配；先按地区 ID 校验。</td></tr><tr><td>5NN 不对称</td><td>正常现象；A 的最近邻不一定把 A 视为最近邻。</td></tr></table></section><section><h2 id="s2.12">2.12 实验作业与验收</h2><p>本章需提交：① Columbus CRIME 地图（SVG/PDF）；② Queen 与 Rook 权重文件及邻居数表；③ POLICE 5NN 权重；④ R 脚本；⑤ 300 字以内的方法比较与数据检查记录。</p><div class="callout"><b>通过标准：</b>数据可重新读取；地区数正确；ID 不重复；权重能读取；至少一幅矢量地图正常显示；能解释 Queen、Rook 与 kNN 的区别。</div></section><section><h2 id="s2.13">2.13 完整数据的可视化展示（原图 + 矢量重绘）</h2><p>完成 POLICE 属性合并后，利用 INC、CRIME、POLICE、POP、TAX、UNEMP 等变量，探索分布、关系和分组差异。以下原图用于还原 GeoDa 的真实操作界面；矢量图用于放大、排版和统计概念复习。两者不等同。</p><div class="callout warn">说明：原图来自你提供的 GeoDa 操作截图；SVG 为使用 POLICE 数据重新计算的教学统计图，并非逐像素矢量化原窗口。条件地图原图涉及地理分面，当前 SVG 为分组汇总示意，不能当作地理地图。</div><h3 id="s2.13.1">2.13.1 平行坐标图</h3><p>POLICE、INC、CRIME 标准化后观察各县差异。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="平行坐标图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/01.webp"/><figcaption>图 01 · 平行坐标图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="平行坐标图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/01.svg"/><figcaption>图 01 · 平行坐标图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="平行坐标图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/02.webp"/><figcaption>图 02 · 平行坐标图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="平行坐标图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/02.svg"/><figcaption>图 02 · 平行坐标图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.2">2.13.2 气泡图</h3><p>INC × CRIME，气泡大小由 AREA 表示。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="气泡图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/03.webp"/><figcaption>图 03 · 气泡图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="气泡图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/03.svg"/><figcaption>图 03 · 气泡图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="气泡图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/04.webp"/><figcaption>图 04 · 气泡图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="气泡图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/04.svg"/><figcaption>图 04 · 气泡图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.3">2.13.3 三维散点图</h3><p>INC、POLICE 与 CRIME 的三维关系。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="三维散点图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/05.webp"/><figcaption>图 05 · 三维散点图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="三维散点图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/05.svg"/><figcaption>图 05 · 三维散点图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="三维散点图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/06.webp"/><figcaption>图 06 · 三维散点图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="三维散点图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/06.svg"/><figcaption>图 06 · 三维散点图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.4">2.13.4 散点图</h3><p>INC 与 CRIME 的线性关系。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="散点图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/07.webp"/><figcaption>图 07 · 散点图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="散点图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/07.svg"/><figcaption>图 07 · 散点图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="散点图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/08.webp"/><figcaption>图 08 · 散点图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="散点图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/08.svg"/><figcaption>图 08 · 散点图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.5">2.13.5 散点图矩阵</h3><p>POLICE、POP、TAX、INC、UNEMP 的成对关系。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="散点图矩阵 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/09.webp"/><figcaption>图 09 · 散点图矩阵：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="散点图矩阵 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/09.svg"/><figcaption>图 09 · 散点图矩阵：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.6">2.13.6 条件地图</h3><p>按 INC 与 POLICE 分组观察 CRIME 分布（示意分面统计）。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="条件地图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/10.webp"/><figcaption>图 10 · 条件图地图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="条件地图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/10.svg"/><figcaption>图 10 · 条件图地图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="条件地图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/11.webp"/><figcaption>图 11 · 条件图地图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="条件地图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/11.svg"/><figcaption>图 11 · 条件图地图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.7">2.13.7 条件散点图</h3><p>按 INC 和 POLICE 三分位分组观察 UNEMP 与 TAX。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="条件散点图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/12.webp"/><figcaption>图 12 · 条件图散点图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="条件散点图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/12.svg"/><figcaption>图 12 · 条件图散点图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.8">2.13.8 条件箱线图</h3><p>按 INC 和 POLICE 分组比较 UNEMP。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="条件箱线图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/13.webp"/><figcaption>图 13 · 条件图箱线图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="条件箱线图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/13.svg"/><figcaption>图 13 · 条件图箱线图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.9">2.13.9 条件直方图</h3><p>按 INC 和 POLICE 分组比较 UNEMP。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="条件直方图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/14.webp"/><figcaption>图 14 · 条件图直方图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="条件直方图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/14.svg"/><figcaption>图 14 · 条件图直方图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.10">2.13.10 箱线图</h3><p>INC 的分布与离群值。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="箱线图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/15.webp"/><figcaption>图 15 · 箱线图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="箱线图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/15.svg"/><figcaption>图 15 · 箱线图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="箱线图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/16.webp"/><figcaption>图 16 · 箱线图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="箱线图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/16.svg"/><figcaption>图 16 · 箱线图②：可缩放 SVG 统计重绘</figcaption></figure><h3 id="s2.13.11">2.13.11 直方图</h3><p>INC 的频数分布。建议先根据原始截图复现 GeoDa 选择，再比较矢量图中变量、轴和统计含义。</p><figure class="figure comparison"><img alt="直方图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/17.webp"/><figcaption>图 17 · 直方图①：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="直方图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/17.svg"/><figcaption>图 17 · 直方图①：可缩放 SVG 统计重绘</figcaption></figure><figure class="figure comparison"><img alt="直方图 GeoDa 原始操作/结果截图" loading="lazy" src="fig/original-visualization/18.webp"/><figcaption>图 18 · 直方图②：GeoDa 原始操作/结果截图</figcaption></figure><figure class="figure comparison"><img alt="直方图 可缩放 SVG 统计重绘" loading="lazy" src="fig/vector-visualization/18.svg"/><figcaption>图 18 · 直方图②：可缩放 SVG 统计重绘</figcaption></figure></section><div class="callout">实验验收：能在 GeoDa 中复现每类图；能说明 INC、CRIME、POLICE 等变量对应的坐标/编码；能辨认离群点与分组差异；保存原始截图及独立 SVG 文件。</div><div class="pager"><a href="01-geoda-interface.html">← 第一章：GeoDa 界面</a><a href="03-spatial-autocorrelation.html">第三章：空间自相关 →</a></div></article><footer>Spatial Statistics GRP · 数据来源：用户提供的 Columbus / POLICE 教学数据 · <a href="https://github.com/openstat-lab/test-spatial-bookdown">GitHub 仓库</a></footer></main><nav aria-label="本页小节" class="rightnav"><strong>本页目录</strong><a href="#s2.1">学习目标与实验准备</a><a href="#s2.2">认识 Columbus 与 POLICE 数据</a><a href="#s2.3">实验一：GeoDa 导入 Shapefile</a><a href="#s2.4">实验二：查看属性表与 ID</a><a href="#s2.workflow">边界与 CSV 合并（11 步）</a><a href="#s2.5">实验三：制作犯罪率专题地图</a><a href="#s2.6">实验四：创建 Queen 与 Rook 权重</a><a href="#s2.7">实验五：创建 5 近邻权重</a><a href="#s2.8">实验六：R 读取与复现空间权重</a><a href="#s2.9">实验七：检查权重与数据是否匹配</a><a href="#s2.10">GeoDa 与 R 结果对照</a><a href="#s2.11">常见报错与排查</a><a href="#s2.12">实验作业与验收</a><a class="" href="#s2.13">2.13 完整数据可视化（原图与 SVG）</a></nav></div><script src="navigation.js"></script></body></html>
+  let index = 0;
+  let timer;
+  const delay = 3600;
+
+  function render() {
+    frames.forEach((frame, position) => {
+      const active = position === index;
+      frame.hidden = !active;
+      if (active) steps[position].setAttribute('aria-current', 'step');
+      else steps[position].removeAttribute('aria-current');
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === frames.length - 1;
+    status.textContent = (index + 1) + ' / ' + frames.length;
+    play.textContent = timer !== undefined ? '暂停' :
+      index === frames.length - 1 ? '重播' : index === 0 ? '播放动画' : '继续播放';
+  }
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+
+  function jump(position) {
+    stop();
+    index = position;
+    render();
+  }
+
+  function toggle() {
+    if (timer !== undefined) {
+      stop();
+    } else {
+      if (index === frames.length - 1) index = 0;
+      timer = window.setInterval(() => {
+        index += 1;
+        if (index === frames.length - 1) stop();
+        render();
+      }, delay);
+    }
+    render();
+  }
+
+  render();
+});
+</script>
+
+</body></html>
