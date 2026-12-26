@@ -3,7 +3,7 @@
 本章回答一个核心问题：**相邻地区之间的属性值是否相似？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。代码下方保留原书的结果供对照。
 
 ::: callout
-**阅读路线：**准备数据与权重 → 理解 listw 的六种标准化方式 → 写出 Moran\'s I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在 POLICE 上重复 → 构造空间滞后 → Moran 散点图 → GeoDa 对照 → 综合复核。
+**阅读路线：**理解 listw 的六种标准化方式并构造权重 → 写出 Moran\'s I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在 POLICE 上重复 → 构造空间滞后 → Moran 散点图 → GeoDa 对照 → 综合复核。
 :::
 
 ## 学习目标与本章路线 {#s3.1 .unnumbered}
@@ -26,218 +26,94 @@
   GeoDa       可视化地图、Moran 散点图、LISA 聚类图，作为 R 的对照
 
 ::: callout
-**数据约定：**Columbus 有 49 个社区（ID 为 `POLYID`），POLICE 有 82 个县（ID 为 `FIPSNO`）。两套数据来自不同地区，权重不能混用。本章所有 R 代码都假设工作目录是项目根目录，数据在 `data/` 下；网页版通过 MathJax CDN 渲染公式。
+**数据约定：**Columbus 有 49 个社区（ID 为 `POLYID`），POLICE 有 82 个县（ID 为 `FIPSNO`）。两套数据来自不同地区，权重不能混用。原书代码保存在 `chapter3-original/code/chapter3.Rmd`。运行原书代码时以 `chapter3-original/code/` 为工作目录，配套 POLICE 数据位于相对路径 `../data/police/`；网页版通过 MathJax CDN 渲染公式。
 :::
 
 ## 从邻接表到空间权重对象 {#s3.2}
 
-<span id="sec-3-2"></span>
-
-`nb2listw()` 将邻接表（`nb`）转为同时记录邻居和权重的对象（`listw`）。本节先读入数据、生成邻接表，再用四地区例子说明不同赋权方式，最后构造后续检验共用的 `colqueen`。
-
-### 数据读入与邻接表
-
-先读取两份数据，检查字段和坐标系统。Columbus 的犯罪率变量是 `CRIME`，收入变量是 `INC`，房价变量是 `HOVAL`；POLICE 的犯罪变量同样是 `CRIME`。
-
-    library(sf)
-    library(spdep)
-
-    col <- st_read("data/columbus.shp", quiet = TRUE)
-    pol <- st_read("data/police.shp", quiet = TRUE)
-
-    stopifnot(nrow(col) == 49, nrow(pol) == 82)
-    stopifnot(!anyDuplicated(col$POLYID), !anyDuplicated(pol$FIPSNO))
-    summary(col[, c("CRIME", "INC", "HOVAL")])
-
-:::: r-output
-::: r-output-title
-R 输出：Columbus 三个变量描述统计
-:::
-
-        CRIME             INC             HOVAL
-     Min.   : 0.1783   Min.   : 4.477   Min.   :17.90
-     1st Qu.:20.0485   1st Qu.: 9.963   1st Qu.:25.70
-     Median :34.0008   Median :13.380   Median :33.50
-     Mean   :35.1288   Mean   :14.375   Mean   :38.44
-     3rd Qu.:48.5855   3rd Qu.:18.324   3rd Qu.:43.30
-     Max.   :68.8920   Max.   :31.070   Max.   :96.40
-::::
-
-两份 Shapefile 的坐标系统都是 WGS 84 经纬度（EPSG:4326）。邻接权重 `poly2nb()` 只依赖多边形拓扑，不受投影影响；但如果后面要用距离构造 5 近邻权重，必须先投影到平面坐标（见 3.7 节）。
-
-    nb_q <- poly2nb(st_set_crs(col, NA), queen = TRUE,  row.names = as.character(col$POLYID))
-    nb_r <- poly2nb(st_set_crs(col, NA), queen = FALSE, row.names = as.character(col$POLYID))
-    summary(nb_q)
-    summary(nb_r)
-
-:::: r-output
-::: r-output-title
-R 输出：Columbus Queen 与 Rook 邻接表摘要
-:::
-
-    Neighbour list object:
-    Number of regions: 49
-    Number of nonzero links: 236
-    Percentage nonzero weights: 9.8292
-    Average number of links: 4.8163
-    Link number distribution:
-     2  3  4  5  6  7  8  9 10
-     5  9 12  5  9  3  4  1  1
-    5 least connected regions: 1 6 42 46 47 with 2 links
-    1 most connected region: 20 with 10 links
-
-    Neighbour list object:
-    Number of regions: 49
-    Number of nonzero links: 200
-    Percentage nonzero weights: 8.3299
-    Average number of links: 4.0816
-    Link number distribution:
-     2  3  4  5  6  7  9
-     7 10 17  8  3  3  1
-    7 least connected regions: 1 6 31 39 42 46 47 with 2 links
-    1 most connected region: 20 with 9 links
-::::
-
-**怎么读这段输出：**Queen 比 Rook 多 36 条有向链接（236 对 200），平均邻居数从 4.08 升到 4.82，说明Columbus 有不少社区只在"点"上接触。两者都没有孤立单元（邻居数为 0 的地区），因此后面计算时不需要处理孤岛。链接数是有向计数，每条无向边被记两次。
-
-<figure class="figure">
-<img src="fig/ch3/ch3-columbus-crime-queen.svg" loading="lazy" alt="图 3.1 左：Columbus 犯罪率 CRIME 分级设色图；右：Queen 邻接下的邻居数分布" />
-<figcaption aria-hidden="true">图 3.1 左：Columbus 犯罪率 CRIME 分级设色图；右：Queen 邻接下的邻居数分布</figcaption>
-</figure>
-
-<figure class="figure">
-<img src="fig/ch3/ch3-queen-rook-network.svg" loading="lazy" alt="图 3.2 Columbus 的 Queen（左）与 Rook（右）邻接网络：蓝/橙线连接互为邻居的社区中心" />
-<figcaption aria-hidden="true">图 3.2 Columbus 的 Queen（左）与 Rook（右）邻接网络：蓝/橙线连接互为邻居的社区中心</figcaption>
-</figure>
-
-<figure class="figure">
-<img src="fig/ch3/ch3-neighbor-hist.svg" loading="lazy" alt="图 3.3 Queen 与 Rook 的邻居数分布直方图（与 summary() 的 Link number distribution 一致）" />
-<figcaption aria-hidden="true">图 3.3 Queen 与 Rook 的邻居数分布直方图（与 summary() 的 Link number distribution 一致）</figcaption>
-</figure>
+<span id="sec-3-2"></span><span id="sec-3-3"></span>
 
 ### nb2listw 的用法与权重编码 {#s3.3}
 
-<span id="sec-3-3"></span>
+`nb` 记录每个地区的邻居。`nb2listw()` 按指定规则附加权重，返回后续检验所用的 `listw` 对象。
 
-第二章得到的 `nb` 对象只记录"谁是邻居"，不记录"邻居的权重是多少"。回归检验和空间诊断使用的是 `listw` 对象，由 `nb2listw()` 转换而来：
+**Usage（译本）**
 
-    nb2listw(neighbours, glist = NULL, style = "W", zero.policy = NULL)
+```r
+nb2listw(neighbours, glist=NULL, style="W", zero.policy=NULL)
+```
 
-`neighbours` 是 `nb` 对象；`glist` 可提供各邻接对的初始权重，省略时每条邻接边从 1 开始；`style` 指定变换；`zero.policy` 决定是否允许空邻居集合。允许孤岛时，其权重向量为空，采用零滞后约定的运算返回 0。
+**Arguments（译本）**
 
-`style` 决定如何把二元邻接变成权重。用一个只有 4 个地区排成一行的例子（1---2---3---4）最清楚：
+- **`neighbours`** — an object of class nb
+- **`glist`** — list of general weights corresponding to neighbours
+- **`style`** — style can take values “W”, “B”, “C”, “U”, “minmax” and “S”
+- **`zero.policy`** — default NULL, use global option value; if FALSE stop with error for any empty neighbour sets, if TRUE permit the weights list to be formed with zero-length weights vectors
 
-    # 四个地区排成一行：1 的邻居是 2，2 的邻居是 1 和 3，3 的邻居是 2 和 4，4 的邻居是 3
-    nb4 <- list(2L, c(1L, 3L), c(2L, 4L), 3L)
-    class(nb4) <- "nb"
-    attr(nb4, "region.id") <- as.character(1:4)
-    for (s in c("B", "W", "C", "U", "S", "minmax")) {
-      cat("style =", s, "\n")
-      print(round(listw2mat(nb2listw(nb4, style = s)), 4))
-    }
+用四个相邻地区 (1—2—3—4) 对照。第 1 地区只有邻居 2，第 2 地区有邻居 1 和 3。每条相邻关系按方向记录，全矩阵有六个非零位置。
 
-:::: r-output
-::: r-output-title
-原书结果摘录：B、W、C、U 的 4×4 权重矩阵
-:::
+| 编码 | 第 1 行第 2 列 | 第 2 行第 1 列 | 权重总和 | 计算方式 |
+|:--|--:|--:|--:|:--|
+| B | 1 | 1 | 6 | 相邻记 1 |
+| W | 1 | 1/2 | 4 | 每行分别除以该行邻居数 |
+| C | 2/3 | 2/3 | 4 | 六条有向边平分 4 |
+| U | 1/6 | 1/6 | 1 | 六条有向边平分 1 |
+| minmax | 1/2 | 1/2 | 3 | 除以最大行和与最大列和中较小者，本例为 2 |
+| S | 0.8284 | 0.5858 | 4 | 先按行平方和的平方根缩放，再将总权重调为 4 |
 
-    style = B
-         [,1] [,2] [,3] [,4]
-    [1,]    0    1    0    0
-    [2,]    1    0    1    0
-    [3,]    0    1    0    1
-    [4,]    0    0    1    0
-    style = W
-          [,1]  [,2]  [,3]  [,4]
-    [1,] 0.000 1.000 0.000 0.000
-    [2,] 0.500 0.000 0.500 0.000
-    [3,] 0.000 0.500 0.000 0.500
-    [4,] 0.000 0.000 1.000 0.000
-    style = C
-          [,1]  [,2]  [,3]  [,4]
-    [1,] 0.000 0.667 0.000 0.000
-    [2,] 0.667 0.000 0.667 0.000
-    [3,] 0.000 0.667 0.000 0.667
-    [4,] 0.000 0.000 0.667 0.000
-    style = U
-          [,1]  [,2]  [,3]  [,4]
-    [1,] 0.000 0.167 0.000 0.000
-    [2,] 0.167 0.000 0.167 0.000
-    [3,] 0.000 0.167 0.000 0.167
-    [4,] 0.000 0.000 0.167 0.000
-::::
+```{r ch3-weight-styles, eval=FALSE}
+nb4 <- spdep::cell2nb(1, 4, type = "rook")
+for (style in c("B", "W", "C", "U", "minmax", "S")) {
+  print(round(spdep::listw2mat(spdep::nb2listw(nb4, style = style)), 4))
+}
+```
 
-  style   含义                     4 地区例子中的每个非零权重         行和         常用于
-  ------- ------------------------ ---------------------------------- ------------ --------------------------------------
-  B       二元权重，邻居记为 1     1                                  等于邻居数   理论推导、对照
-  W       行标准化：每行平分 1     1 / 该行邻居数（1、1/2、1/2、1）   每行 = 1     **默认**，Moran\'s I、LISA、空间回归
-  C       全局标准化：总和等于 n   n / 非零位置数 = 4/6 = 2/3         不固定       少用
-  U       总和标准化：总和等于 1   1 / 非零位置数 = 1/6               不固定       少用
+<span id="数据读入与邻接表"></span>
 
-在同一个四地区例子中，`S` 先把每行除以该行权重平方和的平方根，再将全矩阵乘上同一个常数，使总权重为 4。端点各有一个邻居，单个权重约为 0.8284；两个中间地区的每个邻居权重约为 0.5858。`minmax` 用最大行和与最大列和中较小者作除数，本例两者均为 2，因此每条邻接边的权重都是 0.5。
+### 原书数据与权重对象
 
-对行标准化的 W，第 i 行第 j 列的元素为：
+下面各代码块保留附件 `chapter3.Rmd` 的完整代码。按顺序运行即可延续原书的 `attach()` 与 `detach()` 状态。若当前版本不提供 `spdep()`，运行时跳过这一行即可。
 
-::: math-block
-$$w_{ij}=\frac{b_{ij}}{\sum_{j=1}^{n} b_{ij}}$$
-:::
+```{r ch3-original-1, eval=FALSE}
+# 先读入 police，再载入 Columbus，两个样本各用自己的权重
+police <- read.csv("../data/police/police.csv", header = TRUE)
+library(spdep)
+# 原书如此。若当前版本找不到该函数，可单独跳过此行。
+spdep()
+polgal <- read.gal("../data/police/policerook.gal", override.id = TRUE)
 
-其中 $b_{ij}$ 是二元邻接矩阵（邻居为 1，否则为 0）。行标准化后，空间滞后 $Wy$ 就是"邻居值的加权平均"：每个地区的权重之和为 1，数值大小不受邻居个数影响，便于跨地区比较。
+data(columbus)
 
-### Columbus 的 Queen 权重对象
+attach(columbus)
 
- 后续所有 Columbus Moran 检验使用这里得到的 `colqueen`；原有空间滞后和散点图代码中的 `wq` 指同一个对象。
+help(nb2listw)
+```
 
-    colqueen <- nb2listw(nb_q, style = "W")
-    wq <- colqueen
-    wr <- nb2listw(nb_r, style = "W")
-    summary(wq)
 
-:::: r-output
-::: r-output-title
-R 输出：Columbus Queen 行标准化权重对象
-:::
+<span id="columbus-的-queen-权重对象"></span>
 
-    Characteristics of weights list object:
-    Neighbour list object:
-    Number of regions: 49
-    Number of nonzero links: 236
-    Percentage nonzero weights: 9.8292
-    Average number of links: 4.8163
-    ...
-    Weights style: W
-    Weights constants summary:
-       n   nn S0       S1       S2
-    W 49 2401 49 22.75119 203.7091
-::::
+**Columbus 的 Queen 权重。** 原书从 `col.gal.nb` 得到 `colqueen`，后续 Columbus 检验、滞后与散点图均使用该对象。
 
-**Weights constants summary 怎么来的：**令 $r_i=\sum_j w_{ij}$ 为行和，$c_i=\sum_j w_{ji}$ 为列和，则
+```{r ch3-original-2, eval=FALSE}
+colqueen <- nb2listw(col.gal.nb)    # 将邻居编号转成可计算的空间权重
 
-::: math-block
-$$S_0=\sum_{i}\sum_{j} w_{ij},\qquad S_1=\frac{1}{2}\sum_{i}\sum_{j}(w_{ij}+w_{ji})^2,\qquad S_2=\sum_{i}(r_i+c_i)^2.$$
-:::
+class(colqueen)
 
-行标准化且无孤岛时 $S_0=n=49$；$S_1$、$S_2$ 取决于具体邻接结构，后面计算 Moran\'s I 的方差时会用到。查看某个地区的邻居和权重：
+summary(colqueen)
 
-    wq$neighbours[[1]]   # 第 1 个地区的邻居（行号）
-    wq$weights[[1]]      # 第 1 个地区分给邻居的权重
-    col$POLYID[1]
+colqueen$weights    # 查看每个地区分配给邻居的权重
+```
 
-:::: r-output
-::: r-output-title
-R 输出
-:::
 
-    [[1]]
-    [1] 2 3
+**POLICE 的 Rook 权重。** `polrook` 由配套 GAL 转换，用于后续 POLICE 算例。
 
-    [[1]]
-    [1] 0.5 0.5
+```{r ch3-original-3, eval=FALSE}
+polrook <- nb2listw(polgal)    # 对照前面的 Queen 邻接，Rook 只认共边
+summary(polrook)
 
-    [1] 1
-::::
+polrook$weights
+```
 
-第 1 个地区（POLYID = 1）有两个邻居（行号 2、3），各分到 0.5。注意 `nb` 和 `listw` 里存的是**行号**，地区 ID 存在 `region.id` 属性里，所以数据行顺序必须和权重一致（见[第二章的权重检查](02-spatial-data-weights.html#sec-2-9)）。
 
 ## 全局 Moran 指数与检验方法 {#s3.4}
 
@@ -273,11 +149,42 @@ $$E(I)=-\frac{1}{n-1}.$$
 
 ### moran.test 的用法
 
+**Usage（译本）**
+
 ```r
-moran.test(x, listw, randomisation = TRUE, alternative = "greater")
+moran.test(x, listw, randomisation=TRUE, zero.policy=NULL,
+  alternative="greater", rank = FALSE, na.action=na.fail, spChk=NULL,
+  adjust.n=TRUE)
 ```
 
-这里列出常用参数。完整用法还包括 `zero.policy`、`rank`、`na.action`、`spChk`、`adjust.n` 和 `drop.EI2`。将按地区顺序排列的数值向量传给 `x`，同序的权重对象传给 `listw`。结果里的 `statistic` 是标准化的 $Z$，而 `estimate` 给出观测 $I$、零假设期望和方差。方差的计算依据由 `randomisation` 选择，检验尾部由 `alternative` 独立选择。参见 [spdep 函数文档](https://r-spatial.github.io/spdep/reference/moran.test.html)。
+**Arguments（译本）**
+
+- **`x`** — 数值向量，长度与 listw 中的地区数一致，排列顺序也要相同。
+  a numeric vector the same length as the neighbours list in listw
+
+- **`listw`** — 由 nb2listw 等函数生成的空间权重对象。
+  a listw object created for example by nb2listw
+
+- **`randomisation`** — 默认 TRUE，用随机化假设计算方差；FALSE 用正态假设计算方差。
+  variance of I calculated under the assumption of randomisation, if FALSE normality
+
+- **`zero.policy`** — NULL 沿用全局设置。对无邻居地区，TRUE 令滞后值为零，FALSE 令其为 NA。
+  default NULL, use global option value; if TRUE assign zero to the lagged value of zones without neighbours, if FALSE assign NA
+
+- **`alternative`** — 备择方向。greater 为右尾（默认），less 为左尾，two.sided 为双侧。
+  a character string specifying the alternative hypothesis, must be one of greater (default), less or two.sided.
+
+- **`rank`** — 连续变量默认 FALSE。对秩数据，TRUE 采用 Cliff 和 Ord 提出的秩修正。
+  logical value - default FALSE for continuous variables, if TRUE, uses the adaptation of Moran's I for ranks suggested by Cliff and Ord (1981, p. 46)
+
+- **`na.action`** — 默认 na.fail 遇缺失值即停止。na.omit 或 na.exclude 会相应删减权重，可能产生孤岛。仅未用 glist 的权重可如此删减。na.pass 在计算空间滞后时以零替代缺失值。
+  a function (default na.fail), can also be na.omit or na.exclude - in these cases the weights list will be subsetted to remove NAs in the data. It may be necessary to set zero.policy to TRUE because this subsetting may create no-neighbour observations. Note that only weights lists created without using the glist argument to nb2listw may be subsetted. If na.pass is used, zero is substituted for NA values in calculating the spatial lag
+
+- **`spChk`** — 是否检查数据向量的名称与空间对象的地区标识一致。NULL 使用全局选项。
+  should the data vector names be checked against the spatial objects for identity integrity, TRUE, or FALSE, default NULL to use get.spChkOption()
+
+- **`adjust.n`** — 默认 TRUE，从有效样本数中扣除无邻居的地区；FALSE 不调整样本数。
+  default TRUE, if FALSE the number of observations is not adjusted for no-neighbour observations, if TRUE, the number of observations is adjusted
 
 方差有两种假设：
 
@@ -298,10 +205,24 @@ $$V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2-n)S_1-2nS_2+6S_0^2\b
 ### moran.mc 的用法
 
 ```r
-moran.mc(x, listw, nsim, alternative = "greater")
+moran.mc(x, listw, nsim, zero.policy = attr(listw, "zero.policy"),
+         alternative = "greater", na.action = na.fail, spChk = NULL,
+         return_boot = FALSE, adjust.n = TRUE)
 ```
 
-这里列出常用参数。完整用法还包括 `zero.policy`、`na.action`、`spChk`、`return_boot` 和 `adjust.n`。`nsim` 指置换次数，`statistic` 是观测 $I$，`parameter` 是其秩，`res` 末项为观测 $I$，之前为模拟值。该方法通过置换生成参考分布。参见 [spdep 函数文档](https://r-spatial.github.io/spdep/reference/moran.mc.html)。
+译本在「置换推断」中说明，`x`、`listw` 是前两个必填参数，第三个必填参数为置换次数 `nsim`，其他共用选项参照 `moran.test()`。上面的完整签名按 [spdep 帮助页](https://r-spatial.github.io/spdep/reference/moran.mc.html) 补齐。
+
+| 参数 | 说明 |
+|:--|:--|
+| `x` | 数值向量，长度和顺序与权重对象一致。 |
+| `listw` | 空间权重对象，如 `nb2listw()` 的返回值。 |
+| `nsim` | 随机置换次数。 |
+| `zero.policy` | 沿用对象中的孤岛设置。TRUE 给无邻居地区的滞后赋 0，FALSE 给 NA。 |
+| `alternative` | `greater` 为右尾（默认），`less` 为左尾，`two.sided` 为双侧。 |
+| `na.action` | 默认遇缺失停止。`na.omit` 或 `na.exclude` 可缩减未使用 `glist` 的权重；不支持 `na.pass`。 |
+| `spChk` | 是否核对向量名称与空间对象的地区标识，NULL 沿用全局选项。 |
+| `return_boot` | TRUE 时返回相应的 `boot` 对象。 |
+| `adjust.n` | TRUE 时从有效样本数中扣除无邻居地区，FALSE 不调整。 |
 
 第三种方式是**置换检验**：固定观测值集合，随机打乱地区顺序 $B$ 次，得到 $B$ 个"假"的 Moran\'s I 作为参考分布，用观测值在参考分布中的排名计算伪 p 值：
 
@@ -311,408 +232,339 @@ $$p=\frac{\#\{I_b \ge I_{obs}\}+1}{B+1}.$$
 
 在 R 中这三种方式分别对应 `moran.test(x, listw, randomisation = FALSE)`、`moran.test(x, listw, randomisation = TRUE)` 和 `moran.mc(x, listw, nsim = B)`。注意 `moran.test()` 默认 `randomisation = TRUE` 且 `alternative = "greater"`（右尾、单侧）。
 
-::: {.callout .warn}
-**课堂勘误：**原书脚注中的 Moran\'s I 公式分母漏写了平方，若分母不平方，由于 $\sum_i (x_i-\bar{x})=0$，整个分母为零。本讲义使用正确公式。
-:::
 
 ## Columbus 的解析检验 {#s3.5}
 
 <span id="sec-3-5"></span>
 
-原书四个调用对应以下假设。表中「随机排列」指固定地区与权重，观测值在地区间可交换。
+| 原书调用顺序 | 原假设 | 备择假设 | 译本 p 值 |
+|:--|:--|:--|--:|
+| CRIME，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 7.374e-08 |
+| INC，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 3.327e-06 |
+| CRIME，随机化双侧 | 固定权重下观测值可交换 | 存在正或负的空间自相关 | 9.157e-08 |
+| CRIME，随机化右尾 | 固定权重下观测值可交换 | 存在正空间自相关 | 4.578e-08 |
 
-| 变量与设置 | 原假设 | 备择假设 |
-|:--|:--|:--|
-| CRIME，正态双侧 | 无空间关联，采用独立同分布正态模型计算零假设方差 | $I$ 在任一方向偏离零假设中心 |
-| CRIME，随机化双侧 | CRIME 在固定图上可随机排列 | $I$ 在任一方向偏离零假设中心 |
-| CRIME，随机化右尾 | CRIME 在固定图上可随机排列 | $I$ 偏大，支持正空间关联 |
-| INC，正态双侧 | 无空间关联，采用独立同分布正态模型计算零假设方差 | $I$ 在任一方向偏离零假设中心 |
+```{r ch3-original-4, eval=FALSE}
+help(moran.test)
+# 固定 CRIME 和权重，比较正态假设与随机化假设下的双侧检验
+moran.test(CRIME,
+           colqueen,
+           randomisation = FALSE,
+           alternative = "two.sided")
+mornorINC <- moran.test(INC,
+                        colqueen,
+                        randomisation = FALSE,
+                        alternative = "two.sided")
+print(mornorINC)
+class(mornorINC)
 
-固定 CRIME 和 `colqueen` 时，正态与随机化切换会改变方差、$Z$ 与 p 值，观察到的 $I$、期望和检验方向保持一致。固定随机化假设时，双侧改右尾只改变备择和取尾方法，$I$、期望、方差和 $Z$ 相同。本例 $Z>0$，右尾概率约为双侧的一半。
+mornorINC$statistic    # 提取统计量，区别于检验的 p 值
+
+moran.test(CRIME, colqueen, alternative = "two.sided")
+
+moran.test(CRIME, colqueen)    # 留意默认备择方向与上面双侧检验的区别
+```
 
 
-下面用 Columbus 的 `CRIME` 和 Queen 权重 `wq` 做四种设置。先看正态假设下的双侧检验：
+固定 CRIME 与 `colqueen`，两种方差假设下观测 $I$ 约为 0.48577，期望为 $-1/48$。正态转为随机化时，方差从 0.008861 变为 0.008991，$Z$ 和 p 值随之变化。固定随机化假设，从双侧改右尾时，观测 $I$、期望、方差和 $Z$ 均不变，备择与尾概率改变。此例 $Z>0$，右尾 p 值约为双侧的一半。
 
-    moran.test(col$CRIME, colqueen, randomisation = FALSE, alternative = "two.sided")
-
-:::: r-output
-::: r-output-title
-R 输出：正态假设，双侧检验
-:::
-
-            Moran I test under normality
-
-    data:  col$CRIME
-    weights: wq
-
-    Moran I statistic standard deviate = 5.6303, p-value = 1.799e-08
-    alternative hypothesis: two.sided
-    sample estimates:
-    Moran I statistic       Expectation          Variance
-           0.500189      -0.020833       0.008563
-::::
-
-再改成随机化假设（默认），并分别看双侧与默认右尾：
-
-    moran.test(col$CRIME, colqueen, alternative = "two.sided")   # 随机化，双侧
-    moran.test(col$CRIME, colqueen)                               # 随机化，默认右尾 greater
-
-:::: r-output
-::: r-output-title
-R 输出：随机化假设，双侧与右尾
-:::
-
-            Moran I test under randomisation
-
-    data:  col$CRIME
-    weights: wq
-
-    Moran I statistic standard deviate = 5.5894, p-value = 2.279e-08
-    alternative hypothesis: two.sided
-    sample estimates:
-    Moran I statistic       Expectation          Variance
-           0.500189      -0.020833       0.008689
-
-            Moran I test under randomisation
-
-    data:  col$CRIME
-    weights: wq
-
-    Moran I statistic standard deviate = 5.5894, p-value = 1.139e-08
-    alternative hypothesis: greater
-    sample estimates:
-    Moran I statistic       Expectation          Variance
-           0.500189      -0.020833       0.008689
-::::
-
-  设置           I        E(I)      方差       Z        p 值        结论
-  -------------- -------- --------- ---------- -------- ----------- ---------------------
-  正态，双侧     0.5002   -0.0208   0.008563   5.6303   1.799e-08   拒绝 H0，正相关
-  随机化，双侧   0.5002   -0.0208   0.008689   5.5894   2.279e-08   拒绝 H0，正相关
-  随机化，右尾   0.5002   -0.0208   0.008689   5.5894   1.139e-08   右尾 p 恰为双侧一半
-
-**读输出要点：**
-
-1.  三种设置的 I 都是 0.500，期望都是 -1/48 = -0.0208，在双侧检验中改变方差算法后，方差、Z 和 p 值随之变化，但结论一致；
-2.  右尾 p 值正好是双侧的一半，因为 Z 为正、分布对称；
-3.  Z ≈ 5.6 意味着观测 I 比零假设期望高约 5.6 个标准差，p 值远小于 0.01，Columbus 犯罪率存在显著的正空间自相关。
-
-换一个变量 `INC`（收入），期望和方差完全不变，只有 I 和 Z 改变：
-
-    mornorINC <- moran.test(col$INC, colqueen, randomisation = FALSE, alternative = "two.sided")
-    print(mornorINC)
-    class(mornorINC)         # "htest"
-    mornorINC$statistic      # 可直接取出 Z 值
-
-:::: r-output
-::: r-output-title
-R 输出：INC 的正态双侧检验
-:::
-
-            Moran I test under normality
-
-    data:  col$INC
-    weights: wq
-
-    Moran I statistic standard deviate = 4.7165, p-value = 2.399e-06
-    alternative hypothesis: two.sided
-    sample estimates:
-    Moran I statistic       Expectation          Variance
-           0.415629      -0.020833       0.008563
-
-    [1] "htest"
-    Moran I statistic standard deviate
-                            4.716514
-::::
-
-这说明：在正态假设下，$E(I)$ 和 $V_N$ 只依赖权重矩阵，与变量无关；而随机化方差会随变量的峰度变化。把结果赋值给变量后，它是一个 `htest` 对象（列表），可以用 `$statistic`、`$p.value`、`$estimate` 取出单个数值。
-
-## Columbus 的置换检验 {#s3.6}
+## Columbus 的置换检验与参考分布 {#s3.6}
 
 <span id="sec-3-6"></span>
 
-原书 99 次及 999 次置换均为右尾检验。两例的 $H_0$ 均为 CRIME 在固定 Columbus Queen 图上可交换；$H_1$ 均为观测 $I$ 偏大。改变 `nsim` 会改变模拟参考样本和 p 值的分辨率，观测 $I$、权重与假设保持一致。右尾检验的最小 p 值分别为 0.01 和 0.001。
+### 置换推断
 
+两次 99 次置换调用均检验同一组假设。$H_0$ 为 CRIME 在固定的 Queen 权重下可交换；$H_1$ 为存在正空间自相关。第二次调用先固定随机种子，观测 $I$ 与权重保持相同，模拟值可随随机状态改变。99 次置换时右尾 p 值最小为 0.01。
 
-置换检验不依赖正态近似。用 `moran.mc()` 做 999 次随机置换，并固定随机种子以便复现：
+```{r ch3-original-5, eval=FALSE}
+morpermCRIME <- moran.mc(CRIME, colqueen, 99)    # 固定地图，打乱观测值 99 次
 
-    set.seed(123456)
-    morperm99 <- moran.mc(col$CRIME, colqueen, nsim = 99)
-    morperm99
+morpermCRIME
 
-    set.seed(2026)
-    morperm999 <- moran.mc(col$CRIME, colqueen, nsim = 999)
-    morperm999
-    head(morperm999$res)        # 每次置换的 I
-    tail(morperm999$res, 1)     # 最后一个元素是观测值
+morpermCRIME$res
 
-:::: r-output
-::: r-output-title
-R 输出：99 次与 999 次置换
-:::
+set.seed(123456)    # 固定随机种子，便于复现排列结果
 
-            Monte-Carlo simulation of Moran I
+morpermCRIME <- moran.mc(CRIME, colqueen, 99)
 
-    data:  col$CRIME
-    weights: wq
-    number of simulations + 1: 100
-
-    statistic = 0.50019, observed rank = 100, p-value = 0.01
-    alternative hypothesis: greater
-
-            Monte-Carlo simulation of Moran I
-
-    data:  col$CRIME
-    weights: wq
-    number of simulations + 1: 1000
-
-    statistic = 0.50019, observed rank = 1000, p-value = 0.001
-    alternative hypothesis: greater
-::::
-
-**怎么读：**99 次置换中没有任何一个假 I 达到观测值 0.500，观测秩为 100（最大值），伪 p = (0+1)/(99+1) = 0.01；999 次置换同样没有超过观测值，伪 p = 1/1000 = 0.001，这是 999 次置换能给出的最小 p 值。置换次数建议取 99、999 这类以 9 结尾的数，这样伪 p 值正好是 0.01、0.001。
-
-把置换得到的参考分布画出来（对应原书图 3.1）：
-
-    morp <- morperm999$res[-length(morperm999$res)]   # 去掉最后一个是观测值
-    zz <- density(morp)
-    plot(zz, main = "Moran's I Permutation Test", xlab = "Reference Distribution",
-         xlim = c(-0.3, 0.7), ylim = c(0, 6), lwd = 2, col = 2)
-    hist(morp, freq = FALSE, add = TRUE)
-    abline(v = morperm999$statistic, lwd = 2, col = 4)
-
-<figure class="figure">
-<img src="fig/ch3/ch3-permutation-dist.svg" loading="lazy" alt="图 3.4 Columbus CRIME + Queen 的 999 次置换参考分布：观测 I = 0.500 远在分布右侧" />
-<figcaption aria-hidden="true">图 3.4 Columbus CRIME + Queen 的 999 次置换参考分布：观测 I = 0.500 远在分布右侧</figcaption>
-</figure>
-
-::: callout
-**随机种子：**`moran.mc()` 使用 R 的当前随机数状态；连续运行时随机数状态推进，置换样本可能变化。汇报结果时应写明 `set.seed()` 的值和 `nsim`，别人才可能复现。
-:::
-
-::: {.callout .warn}
-**原书勘误：**原书第 26 页写的是 `moran.test(CRIME, polrook, 999)`。`moran.test()` 的第三个位置参数是 `randomisation`，不是置换次数，这样写不会做 999 次置换。要做置换检验应使用 `moran.mc()`。
-:::
-### 在同一组置换下比较单侧与双侧
-
-固定种子、数据、权重和 `nsim` 后，分别设为右尾和双侧。原假设和模拟样本一致，改变的是备择方向及对秩的取尾规则。双侧关注两端，右尾只关注偏大的 $I$。置换分布可能不对称，解释结果时按软件返回的双侧秩检验读数。
-
-```r
-set.seed(2026)
-right <- moran.mc(col$CRIME, colqueen, nsim = 999, alternative = "greater")
-set.seed(2026)
-both <- moran.mc(col$CRIME, colqueen, nsim = 999, alternative = "two.sided")
-stopifnot(identical(right$res, both$res))
-c(right = right$p.value, two_sided = both$p.value)
+morpermCRIME$res
 ```
 
+
+### 绘制推断分布
+
+```{r ch3-original-6, eval=FALSE}
+morp <- morpermCRIME$res[1:length(morpermCRIME$res) - 1]    # 取前 99 个模拟值，末项是观测值
+
+zz <- density(morp)
+
+# 原书使用 plot.density，部分 R 版本不能直接调用此方法。
+plot.density <- getS3method("plot", "density")
+
+plot.density(
+  zz,
+  main = "Moran's I Permutation Test",
+  xlab = "Reference Distribution",
+  xlim = c(-0.3, 0.7),
+  ylim = c(0, 6),
+  lwd = 2,
+  col = 2
+)
+# 直方图显示零假设下的参考分布，竖线标出实际统计量
+hist(morp, freq = F, add = T)
+
+abline(v = morpermCRIME$statistic,lwd = 2,col = 4)
+
+detach(columbus)
+```
+
+
+![译本图 3.1。置换生成的参考分布与观测 Moran 指数。](fig/ch3-book/fig_3.1.jpg)
+
+<span id="在同一组置换下比较单侧与双侧"></span>
+
+### 同一批置换的右尾与双侧比较
+
+若改为双侧，原假设、观测 $I$、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。可在运行原书的 `detach(columbus)` 之前用下列补充代码核对。
+
+```{r ch3-permutation-tails, eval=FALSE}
+set.seed(123456)
+right_tail <- moran.mc(CRIME, colqueen, nsim = 99, alternative = "greater")
+set.seed(123456)
+two_sided <- moran.mc(CRIME, colqueen, nsim = 99, alternative = "two.sided")
+stopifnot(identical(right_tail$res, two_sided$res))
+c(right_tail = right_tail$p.value, two_sided = two_sided$p.value)
+```
 
 ## POLICE 数据的空间自相关 {#s3.7}
 
 <span id="sec-3-7"></span>
 
-| POLICE 原书算例 | 原假设 | 备择假设 |
+| 原书算例 | 原假设 | 备择假设 |
 |:--|:--|:--|
-| Rook，正态双侧 | CRIME 无空间关联，按独立同分布正态模型计算方差 | $I$ 向任一方向偏离零假设中心 |
-| Rook，随机化双侧 | 固定 Rook 权重，CRIME 在地区间可交换 | $I$ 向任一方向偏离零假设中心 |
-| Rook，999 次置换右尾 | 固定 Rook 权重，CRIME 在地区间可交换 | $I$ 偏大 |
-| 5 近邻，999 次置换右尾 | 固定 5 近邻权重，CRIME 在地区间可交换 | $I$ 偏大 |
+| Rook，正态双侧 | CRIME 无空间相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 |
+| Rook，随机化双侧 | CRIME 在固定 Rook 权重下可交换 | 存在正或负的空间自相关 |
+| Rook，999 次置换右尾 | CRIME 在固定 Rook 权重下可交换 | 存在正空间自相关 |
 
-Rook 与 5 近邻两例使用同一变量和相同置换设置；邻接关系改变后，观察统计量与置换参考分布均可能改变。
+```{r ch3-original-7, eval=FALSE}
+attach(police)
+# 切换到 police 后，先确认权重也已切换
+moran.test(CRIME,
+           polrook,
+           randomisation = FALSE,
+           alternative = "two.sided")
+
+moran.test(CRIME, polrook, alternative = "two.sided")
+# 译本原文为 moran.test，第三个参数并不表示置换次数。
+moran.mc(CRIME, polrook, nsim = 999, alternative = "greater")
+```
 
 
-练习：用 POLICE 数据（82 个县）和 Rook 权重检验密西西比州 `CRIME` 的空间自相关。注意 POLICE 的 ID 是 `FIPSNO`，和 Columbus 的 `POLYID` 不同。
+译本前两个调用的 p 值分别为 0.05604 和 0.0142。固定变量与权重时，方差假设改变了 $Z$ 和 p 值，观测 $I$ 仍约为 0.12167。第三个调用使用置换秩，且备择改为右尾；比较 p 值时这两项变化都要考虑。
 
-    nb_pr <- poly2nb(pol, queen = FALSE, row.names = as.character(pol$FIPSNO))
-    wpr   <- nb2listw(nb_pr, style = "W")
-    summary(nb_pr)
+<details id="s3.7.1">
+<summary>补充阅读：POLICE 的 5 近邻权重</summary>
 
-    moran.test(pol$CRIME, wpr, randomisation = FALSE, alternative = "two.sided")
-    moran.test(pol$CRIME, wpr, alternative = "two.sided")
+前一版项目的拓展示例使用 POLICE Shapefile。将县界投影到 EPSG:5070，再以质心计算五近邻，82 个县各选 5 个邻居，共 410 条有方向的链接。近邻关系可能不对称。切换 Rook 与 5 近邻会改变观测统计量和置换参考分布。
 
-    set.seed(2026)
-    moran.mc(pol$CRIME, wpr, nsim = 999)
+</details>
 
-:::: r-output
-::: r-output-title
-R 输出：POLICE CRIME + Rook
-:::
-
-    Neighbour list object:
-    Number of regions: 82
-    Number of nonzero links: 402
-    Percentage nonzero weights: 5.9786
-    Average number of links: 4.9024
-    Link number distribution:
-     2  3  4  5  6  7
-     1 13 16 23 21  8
-
-            Moran I test under normality
-    Moran I statistic standard deviate = 1.9108, p-value = 0.05604
-    alternative hypothesis: two.sided
-    sample estimates:
-    Moran I statistic       Expectation          Variance
-           0.121668      -0.012346       0.004919
-
-            Moran I test under randomisation
-    Moran I statistic standard deviate = 2.4522, p-value = 0.0142
-    alternative hypothesis: two.sided
-    sample estimates:
-    Moran I statistic       Expectation          Variance
-           0.121668      -0.012346       0.002987
-
-            Monte-Carlo simulation of Moran I
-    number of simulations + 1: 1000
-    statistic = 0.12167, observed rank = 988, p-value = 0.013
-    alternative hypothesis: greater
-::::
-
-  方法               I        Z        p 值      α = 0.05 结论
-  ------------------ -------- -------- --------- ------------------
-  正态，双侧         0.1217   1.9108   0.05604   边缘显著，不拒绝
-  随机化，双侧       0.1217   2.4522   0.0142    拒绝 H0，正相关
-  999 次置换，右尾   0.1217   ---      0.0130    拒绝 H0，正相关
-
-**为什么三种方法结论不同？**POLICE 的 CRIME 分布右偏（最大值 1739，均值 194.5），峰度大，随机化方差（0.00299）比正态方差（0.00492）小得多，所以随机化 Z 更大。正态假设在这里不太合适，随机化与置换检验更可靠。另外 I 只有 0.12，远小于 Columbus 的 0.50，说明密西西比各县犯罪率的空间聚集程度较弱。
-
-<figure class="figure">
-<img src="fig/ch3/ch3-police-crime-rook.svg" loading="lazy" alt="图 3.5 左：POLICE 犯罪数 CRIME 分布；右：Rook 邻接下的邻居数" />
-<figcaption aria-hidden="true">图 3.5 左：POLICE 犯罪数 CRIME 分布；右：Rook 邻接下的邻居数</figcaption>
-</figure>
-
-<figure class="figure">
-<img src="fig/ch3/ch3-police-permutation.svg" loading="lazy" alt="图 3.6 POLICE CRIME + Rook 的 999 次置换参考分布：观测 I = 0.122，伪 p = 0.013" />
-<figcaption aria-hidden="true">图 3.6 POLICE CRIME + Rook 的 999 次置换参考分布：观测 I = 0.122，伪 p = 0.013</figcaption>
-</figure>
-
-### 5 近邻权重（kNN） {#s3.7.1}
-
-Rook/Queen 是邻接权重；5 近邻权重按质心距离取最近的 5 个县。POLICE 是经纬度坐标，必须先投影到平面（如 UTM 或 EPSG:5070），否则"距离"单位是度而不是米：
-
-    pol_m <- st_transform(pol, 5070)
-    xy <- st_coordinates(st_centroid(st_geometry(pol_m)))
-    nb5 <- knn2nb(knearneigh(xy, k = 5), row.names = as.character(pol$FIPSNO))
-    summary(nb5)
-    is.symmetric.nb(nb5)          # FALSE：A 的最近邻不一定把 A 当最近邻
-    w5 <- nb2listw(nb5, style = "W")
-    set.seed(2026)
-    moran.mc(pol$CRIME, w5, nsim = 999)
-
-:::: r-output
-::: r-output-title
-R 输出：POLICE 5NN
-:::
-
-    Number of regions: 82
-    Number of nonzero links: 410
-    Average number of links: 5
-    Non-symmetric neighbours list
-    [1] FALSE
-
-            Monte-Carlo simulation of Moran I
-    statistic = 0.08221, observed rank = 950, p-value = 0.051
-    alternative hypothesis: greater
-::::
-
-5NN 下 I = 0.082，伪 p = 0.051，正好在 5% 临界值附近，属于"边缘不显著"。与 Rook 的 0.122（p = 0.013）相比更小，说明权重定义本身会影响结论，汇报时必须写清楚用的是哪种权重。
-
-::: callout
-**关于置换 p 值的波动：**置换检验是蒙特卡洛模拟，换一个随机种子或换一种随机数生成器（R 与 Python 的随机数不同），p 值会在最后几位小数上变化。例如 POLICE + Rook 用 R 的 `set.seed(2026)` 得到 `observed rank = 988`、p = 0.013，用 Python 独立模拟得到 p ≈ 0.021；5NN 用 R 得到 p = 0.051，用 Python 得到 p ≈ 0.046。Rook 例的两个 p 值都低于 0.05；5NN 例的两个 p 值跨过了 0.05，因此应连同实际 p 值报告。正式报告应写明所用的软件、权重和置换次数。
-:::
-
-## 空间滞后变量（lag.listw） {#s3.8}
+## 空间滞后变量 {#s3.8}
 
 <span id="sec-3-8"></span>
 
-空间滞后变量 $Wx$ 是"邻居值的加权平均"，是空间回归模型（SAR、SDM 等）的核心构件。在 spdep 中用 `lag.listw(listw, x)` 计算。注意参数顺序：**先权重，后变量**，与 `moran.test(x, listw)` 相反。
+空间滞后是按权重求和。对行标准化的权重，它是邻居取值的加权平均。原书先将 Columbus 的三列变量组成矩阵，逐项查看权重对象，并手算第一个地区核对结果。
 
-    xx <- cbind(col$CRIME, col$INC, col$HOVAL)   # 三个变量合成矩阵
-    wxx <- apply(xx, 2, function(x) lag.listw(wq, x))
-    head(wxx, 3)
+### Columbus 的空间滞后
 
-    # 手工核对第 1 个地区：它的邻居是行号 2 和 3，权重各 0.5
-    wq$neighbours[[1]]
-    (xx[2, ] + xx[3, ]) / 2
+```{r ch3-original-8, eval=FALSE}
+detach(police)
 
-:::: r-output
-::: r-output-title
-R 输出：空间滞后矩阵前三行与手工核对
-:::
+attach(columbus)
 
-             CRIME      INC    HOVAL
-    [1,] 24.714270 18.59400 35.45850
-    [2,] 31.033215 19.05700 40.81350
-    [3,] 25.894230 17.68900 41.28600
+xx <- cbind(CRIME, INC, HOVAL)    # 将多个变量按列拼接，保持地区顺序
 
-    [[1]]
-    [1] 2 3
+xx
 
-        CRIME      INC    HOVAL
-    24.71427 18.59400 35.45850
-::::
+wxx <- lag.listw(colqueen, xx)    # 每一列分别计算邻居加权平均
 
-第 1 行的空间滞后正好等于邻居 2、3 的简单平均，说明 lag.listw 做的就是 $w_{ij}$ 加权求和。比较原始变量和空间滞后的分布：
+wxx
 
-    summary(col$CRIME)
-    summary(wxx[, 1])
+attributes(colqueen)
 
-:::: r-output
-::: r-output-title
-R 输出：CRIME 与其空间滞后的分布对比
-:::
+colqueen$neighbours[1]
 
-       Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-     0.1783 20.0485 34.0008 35.1288 48.5855 68.8920
-       Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      13.85   24.71   35.90   35.05   46.44   54.91
-::::
+colqueen$weights[1]
 
-均值几乎不变（35.13 → 35.05），但标准差从 16.73 降到 12.24，最小值从 0.18 升到 13.85，最大值从 68.89 降到 54.91。这就是"空间滞后压缩分布"：每个地区的滞后值是多个邻居的平均，极端值被平滑掉了。
+(xx[2, ] + xx[3, ]) / 2    # 手算第一行，与 wxx 的第一行核对
 
-<figure class="figure">
-<img src="fig/ch3/ch3-spatial-lag-dist.svg" loading="lazy" alt="图 3.7 原始 CRIME 与空间滞后 W·CRIME 的分布对比：滞后值更集中" />
-<figcaption aria-hidden="true">图 3.7 原始 CRIME 与空间滞后 W·CRIME 的分布对比：滞后值更集中</figcaption>
-</figure>
+summary(xx)
+
+summary(wxx)
+
+detach(columbus)
+```
+
+
+### POLICE 的空间滞后
+
+```{r ch3-original-9, eval=FALSE}
+attach(police)
+
+# 比较原变量和邻域均值的极差，观察平滑效果
+policex <- cbind(CRIME, POLICE, INC)
+
+wpolicex <- lag.listw(polrook, policex)
+
+summary(policex)
+
+summary(wpolicex)
+
+detach(police)
+```
+
+
+分别比较 `summary()` 中原变量和滞后变量的极差，观察邻域平均后的分布。
 
 ## Moran 散点图 {#s3.9}
 
 <span id="sec-3-9"></span><span id="斜率与四个象限"></span>
 
-把标准化后的 $z_i$ 放在横轴、空间滞后 $Wz$ 放在纵轴，就是 Moran 散点图。回归线的斜率等于 Moran\'s I：
+### Columbus 的 Moran 散点图
 
-    z <- scale(col$CRIME)[, 1]
-    lagz <- lag.listw(wq, z)
-    moran.plot(col$CRIME, wq, labels = FALSE,
-               xlab = "CRIME", ylab = "Spatial lag of CRIME")
-    # 斜率与 I 的关系
-    coef(lm(lagz ~ z))[2]
+```{r ch3-original-10, eval=FALSE}
+attach(columbus)
 
-:::: r-output
-::: r-output-title
-R 输出：Moran 散点图回归斜率
-:::
+# jpeg(file="../fig/fig_3.2.jpg")
 
-           z
-    0.500189
-::::
+# 横轴为本地值，纵轴为空间滞后
+moran.plot(CRIME, colqueen)
 
-<figure class="figure">
-<img src="fig/ch3/ch3-moran-scatter.svg" loading="lazy" alt="图 3.8 Columbus CRIME 的 Moran 散点图：斜率 = 0.500，大多数点落在第一、三象限" />
-<figcaption aria-hidden="true">图 3.8 Columbus CRIME 的 Moran 散点图：斜率 = 0.500，大多数点落在第一、三象限</figcaption>
-</figure>
+# dev.off()
 
-  象限          z 符号   Wz 符号   含义                             Columbus 地区数
-  ------------- -------- --------- -------------------------------- -----------------
-  第一象限 HH   \+       \+        高值地区被高值邻居包围           21
-  第二象限 LH   −        \+        低值地区被高值邻居包围（离群）   5
-  第三象限 LL   −        −         低值地区被低值邻居包围           20
-  第四象限 HL   \+       −         高值地区被低值邻居包围（离群）   3
+# moran.plot() 函数虽然主要用来画图，但返回值是一个影响度量矩阵
+## 默认 quiet=FALSE 时还会打印有影响观测的 ID 表；quiet=TRUE 只抑制打印，不改变返回值
+# inf <- moran.plot(CRIME, colqueen, quiet = TRUE)
+```
 
-49 个地区中，HH、LH、LL、HL 分别有 21、5、20、3 个。拟合直线斜率约为 0.500，对应本例的全局 Moran 指数。注意 Moran 散点图展示的是**全局**相关，哪个地区贡献最大要结合 LISA（下一章）或 GeoDa 的聚类图来看。
 
-::: callout
-**交互图：**下方是本章数据的交互式 Moran 散点图。鼠标悬停或点击散点可高亮对应的社区；切换权重（Queen/Rook）和变量（CRIME/INC/HOVAL）可观察 I 的变化；拖动"置换次数"滑块可重新抽样参考分布。
-:::
+![译本图 3.2。Columbus CRIME 的 Moran 散点图。](fig/ch3-book/fig_3.2.jpg)
+
+### 标准化的 Moran 散点图
+
+原书先逐步画出图，再封装为 `moran.plot2()`。横轴是标准化的本地值，纵轴是标准化变量的空间滞后。行标准化且没有孤岛时，拟合斜率等于全局 Moran 指数。
+
+```{r ch3-original-11, eval=FALSE}
+x <- CRIME
+zx <- (x - mean(x)) / sd(x)    # 去均值并除以样本标准差
+mean(zx)
+var(zx)
+
+wfile <- colqueen
+wzx <- lag.listw(wfile, zx)    # 对已标准化的变量求空间滞后
+
+morlm <- lm(wzx ~ zx)          # 无孤岛且行标准化时，斜率等于 Moran 指数
+summary(morlm)
+
+aa <- morlm$coefficient[1]
+mori <- morlm$coefficient[2]
+aa
+mori
+
+# jpeg(file="../fig/fig_3.3.jpg")
+
+par(pty = "s")                                                 # 让绘图区域是正方形，Moran 散点图常用
+plot(zx, wzx, xlab = "CRIME", ylab = "Spatial Lag of CRIME")
+abline(aa, mori)
+abline(h = 0, lty = 2)                                         # 画水平零线，虚线
+abline(v = 0, lty = 2)                                         # 画垂直零线，虚线
+title(paste("Moran Scatterplot I=", format(round(mori, 4))))   # 标题里显示 Moran’s I，保留 4 位小数
+# 封装作图步骤，函数内部应使用传入的数据重新算滞后
+
+# dev.off()
+
+# 封装成 moran.plot2() 函数
+moran.plot2 <- function(x, wfile){
+  xname <- deparse(substitute(x))                              # 获取传入变量的名字字符串
+  zx <- (x - mean(x)) / sd(x)
+  wzx <- lag.listw(wfile, zx)
+  morlm <- lm(wzx ~ zx)
+  aa <- morlm$coefficients[1]                                  # 截距
+  mori <- morlm$coefficient[2]                                 # 斜率/Moran’s I
+  par(pty = "s")
+  plot(zx,wzx,xlab = xname,ylab = paste("Spatial Lag of ", xname))
+  abline(aa, mori, col = 2)
+  abline(h = 0, lty = 2, col = 4)                              # 红色回归线
+  abline(v = 0, lty = 2, col = 4)                              # 蓝色虚线零线
+  title(paste("Moran Scatterplot I=", format(round(mori, 4))))
+}
+
+source("./moran.plot2.R")
+
+# jpeg(file="../fig/fig_3.4.jpg")
+
+moran.plot2(CRIME,colqueen)
+
+# dev.off()
+```
+
+
+![译本图 3.3。按原书作图步骤绘制的标准化散点图。](fig/ch3-book/fig_3.3.jpg)
+
+![译本图 3.4。用 moran.plot2 绘制的标准化散点图。](fig/ch3-book/fig_3.4.jpg)
+
+### POLICE 的变量与权重对照
+
+```{r ch3-original-12, eval=FALSE}
+source("./moran.plot2.R")
+
+detach(columbus)
+attach(police)
+
+# jpeg(file="../fig/fig_3.5.jpg")
+
+# 用 polrook 权重和 INC 变量画标准化 Moran 散点图
+moran.plot2(INC, polrook)
+
+# dev.off()
+
+# 与 spdep 的 moran.plot 比较
+# 原始变量版
+moran.plot(INC, polrook)
+# 标准化变量版，便于和 moran.plot2 同尺度比较
+zx <- (INC - mean(INC)) / sd(INC)
+moran.plot(zx, polrook)
+
+# 并排比较
+par(mfrow = c(1, 2))
+moran.plot2(INC, polrook)
+moran.plot(zx, polrook)
+par(mfrow = c(1, 1))
+
+# 尝试其他变量
+moran.plot2(POLICE, polrook)
+moran.plot(POLICE, polrook)
+
+# 尝试其他空间权重
+## 二元权重
+polB <- nb2listw(polgal, style = "B")
+## 行标准化（polrook 默认也是 W）
+polW <- nb2listw(polgal, style = "W")
+## 其他样式，如 "C"、"U"
+polC <- nb2listw(polgal, style = "C")
+polU <- nb2listw(polgal, style = "U")
+
+moran.plot2(INC, polB)
+moran.plot2(INC, polU)
+moran.plot2(CRIME, polB)
+```
+
+
+![译本图 3.5。POLICE 数据中 INC 的标准化 Moran 散点图。](fig/ch3-book/fig_3.5.jpg)
+
+### 项目数据的交互图
+
+此图用项目 Shapefile 构造权重，可切换变量和邻接规则。图中数值依该数据与权重计算。HH、LL 表示本地与邻域同向偏离均值，HL、LH 表示反向偏离。
 
 ```{=html}
 <div class="interactive-panel" id="moran-widget">
@@ -736,7 +588,7 @@ R 输出：Moran 散点图回归斜率
 
 <span id="sec-3-10"></span><span id="局部-moran-指数与聚集图"></span>
 
-R 的结果可以用 GeoDa 复核。操作路径随版本略有差异，核心是"同一数据、同一权重、同一置换次数"。逐张原图与 SVG 示意见 [GeoDa 权重与 Moran 分析图解](#s3.workflow)：
+本节以仓库里的 Shapefile 为例。对照 R 和 GeoDa 时，应在两边使用同一个数据版本及邻接方案。操作路径随版本略有差异，核心是"同一数据、同一权重、同一置换次数"。分镜与原始截图见[下方 GeoDa 操作演示](#s3.workflow)：
 
 1.  打开 `data/columbus.shp`；
 2.  **Tools → Weights Manager → Create**，ID 选 `POLYID`，选 Queen contiguity，保存 `columbus-queen.gal`；
@@ -745,7 +597,7 @@ R 的结果可以用 GeoDa 复核。操作路径随版本略有差异，核心�
 5.  点击散点图中的点，地图会高亮对应社区；点击地图上的社区，散点图也会高亮；
 6.  重复第 3 步，改用 Rook 权重，比较 I 的变化。
 
-  比较项目                     GeoDa                     R（本章代码）                    本章结果
+  比较项目                     GeoDa                     R（项目 Shapefile 示例）                    本章结果
   ---------------------------- ------------------------- -------------------------------- ----------------
   数据                         打开 `columbus.shp`       `st_read("data/columbus.shp")`   49 个社区
   Queen 权重                   Weights Manager → Queen   `poly2nb(queen = TRUE)`          236 条有向链接
@@ -757,19 +609,363 @@ R 的结果可以用 GeoDa 复核。操作路径随版本略有差异，核心�
 **注意：**GeoDa 的 Moran\'s I 使用行标准化权重，和 R 的 `style = "W"` 一致；但 GeoDa 的置换次数是随机抽样，p 值可能与 R 在最后一位小数上不同，只要 I 一致、p 值都远小于 0.01 即可。
 :::
 
-## GeoDa 权重与 Moran 分析图解 {#s3.workflow .unnumbered}
+<span id="s3.workflow"></span>
 
-以下流程依据团队提供的 71 张 GeoDa 操作截图整理（创建空间权重矩阵 5 张、绘制 Moran 散点图与 Cluster Maps 66 张）。**正文中每一步首先展示未经修改的 GeoDa 原始截图**（作为操作证据）；其后附一张**带红框编号的辅助标注版**（只加红框和 ①②③，不改动原图内容）与一张**矢量重绘 SVG**（同样的编号，文字与数值逐项取自原图），帮助对照阅读。实际按钮和菜单以安装的 GeoDa 版本为准。截图使用 `POLICE` 数据（82 个县，ID 为 `FIPS`，即 `FIPSNO`），变量以 `POLICE`、`POP` 为例；本章 R 代码主要用 `Columbus`（49 个社区，ID 为 `POLYID`），两者的 GeoDa 菜单路径完全相同，只需把 ID 和变量换成对应字段。
+下面每段动画演示一项 GeoDa 操作，点击播放或手动切换画面。结果解读放在对应动画之后。
 
-::: callout
-**怎么对照：**① 先看**原图**（真实界面，证据）；② 再看**红框标注版**，数字 ①②③ 标出要点的位置；③ 最后看**矢量重绘**，同样的编号给出文字说明。矢量图是示意重绘，布局/配色不逐像素复刻，但字段名、按钮名和数值（如 Moran\'s I = 0.087、police.gal、mean neighbors 5.29）都来自原图。
-:::
+### 创建空间权重矩阵
 
-::: callout
-**操作顺序：**① 创建并保存空间权重矩阵（步骤 1--5）→ ② 绘制全局 Moran 散点图（步骤 6--11）→ ③ 空间相关图与距离散点图（步骤 12a/12b）→ ④ Cluster Maps 局部 LISA（步骤 13--16）。
-:::
+<section class="operation-path ch3-animation" aria-label="创建空间权重矩阵">
 
-### 一、创建空间权重矩阵（步骤 1--5） {#s3.workflow.weights}
+**创建空间权重矩阵**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开权重管理器">
+
+<p class="path-frame-title">打开权重管理器</p>
+
+在 Tools 菜单选择 Weights Manager。
+
+![打开权重管理器](fig/ch3-annotated/w01.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="新建权重">
+
+<p class="path-frame-title">新建权重</p>
+
+点击 Create。
+
+![新建权重](fig/ch3-annotated/w02.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="设置地区 ID 与邻接">
+
+<p class="path-frame-title">设置地区 ID 与邻接</p>
+
+选择 FIPS，使用一阶 Queen 邻接。
+
+![设置地区 ID 与邻接](fig/ch3-annotated/w03.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="保存 GAL">
+
+<p class="path-frame-title">保存 GAL</p>
+
+保存为 police.gal。
+
+![保存 GAL](fig/ch3-annotated/w04.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="核对权重摘要">
+
+<p class="path-frame-title">核对权重摘要</p>
+
+打开权重属性表，查看覆盖地区和邻居数。
+
+![核对权重摘要](fig/ch3-annotated/w05.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 截图中的 Queen 图覆盖 82 个县，平均邻居数为 5.29。
+
+### 单变量 Moran 散点图
+
+<section class="operation-path ch3-animation" aria-label="单变量 Moran 散点图">
+
+**单变量 Moran 散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开 Moran 菜单">
+
+<p class="path-frame-title">打开 Moran 菜单</p>
+
+选择 Univariate Moran’s I。
+
+![打开 Moran 菜单](fig/ch3-original/m01_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择变量与权重">
+
+<p class="path-frame-title">选择变量与权重</p>
+
+变量设为 POLICE，权重设为 police。
+
+![选择变量与权重](fig/ch3-annotated/m01_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="绘图与查看联动">
+
+<p class="path-frame-title">绘图与查看联动</p>
+
+查看拟合线，用散点或地图选择对应县。
+
+![绘图与查看联动](fig/ch3-annotated/m01_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 横轴为 POLICE，纵轴为其空间滞后；截图中的全局 Moran 指数约为 0.087。四象限给出本地和邻域相对均值的方向。
+
+### 双变量 Moran 散点图
+
+<section class="operation-path ch3-animation" aria-label="双变量 Moran 散点图">
+
+**双变量 Moran 散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="选择双变量命令">
+
+<p class="path-frame-title">选择双变量命令</p>
+
+打开 Bivariate Moran’s I。
+
+![选择双变量命令](fig/ch3-original/m02_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="设置 X、Y 和权重">
+
+<p class="path-frame-title">设置 X、Y 和权重</p>
+
+选择 POLICE 为本地变量，POP 为邻域变量。
+
+![设置 X、Y 和权重](fig/ch3-annotated/m02_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看双变量散点图">
+
+<p class="path-frame-title">查看双变量散点图</p>
+
+检查结果标题和纵轴的滞后变量。
+
+![查看双变量散点图](fig/ch3-original/m02_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 横轴是本地 POLICE，纵轴是邻域 POP 的加权值。交换 X、Y 会改变分析问题。
+
+### 经验贝叶斯率 Moran 散点图
+
+<section class="operation-path ch3-animation" aria-label="经验贝叶斯率 Moran 散点图">
+
+**经验贝叶斯率 Moran 散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="选择 EB 率命令">
+
+<p class="path-frame-title">选择 EB 率命令</p>
+
+打开 Moran’s I with EB Rate。
+
+![选择 EB 率命令](fig/ch3-original/m03_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择事件数和基数">
+
+<p class="path-frame-title">选择事件数和基数</p>
+
+Event 设为 POLICE，Base 设为 POP。
+
+![选择事件数和基数](fig/ch3-annotated/m03_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看 EB 率结果">
+
+<p class="path-frame-title">查看 EB 率结果</p>
+
+读取经验贝叶斯调整后的结果。
+
+![查看 EB 率结果](fig/ch3-original/m03_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 率的构造使用事件数和分母，截图中的 Moran 指数约为 0.250。
+
+### 空间相关图
+
+<section class="operation-path ch3-animation" aria-label="空间相关图">
+
+**空间相关图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开空间相关图">
+
+<p class="path-frame-title">打开空间相关图</p>
+
+选择 Spatial Correlogram。
+
+![打开空间相关图](fig/ch3-original/c01_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="设置变量和距离分组">
+
+<p class="path-frame-title">设置变量和距离分组</p>
+
+选择 POLICE 并查看距离度量和分箱。
+
+![设置变量和距离分组](fig/ch3-annotated/c01_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看各距离组">
+
+<p class="path-frame-title">查看各距离组</p>
+
+读取各距离组的统计量与配对数。
+
+![查看各距离组](fig/ch3-original/c01_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 距离分组帮助观察关联随距离变化的趋势。
+
+### 距离散点图
+
+<section class="operation-path ch3-animation" aria-label="距离散点图">
+
+**距离散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开距离散点图">
+
+<p class="path-frame-title">打开距离散点图</p>
+
+选择 Distance Scatter Plot。
+
+![打开距离散点图](fig/ch3-original/c02_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择变量和距离">
+
+<p class="path-frame-title">选择变量和距离</p>
+
+核对变量距离、地理距离及设置。
+
+![选择变量和距离](fig/ch3-annotated/c02_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看距离散点">
+
+<p class="path-frame-title">查看距离散点</p>
+
+读取图轴和配对点数。
+
+![查看距离散点](fig/ch3-original/c02_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 本例 82 个县形成 3321 个不重复的县对，图上每个点对应一个县对。
+
+### 局部 Moran 与 LISA 图
+
+<section class="operation-path ch3-animation" aria-label="局部 Moran 与 LISA 图">
+
+**局部 Moran 与 LISA 图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="选择局部 Moran">
+
+<p class="path-frame-title">选择局部 Moran</p>
+
+打开 Univariate Local Moran’s I。
+
+![选择局部 Moran](fig/ch3-annotated/l01_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择变量">
+
+<p class="path-frame-title">选择变量</p>
+
+选择 POLICE 和对应权重。
+
+![选择变量](fig/ch3-annotated/l01_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择输出窗口">
+
+<p class="path-frame-title">选择输出窗口</p>
+
+勾选显著性图与聚类图。
+
+![选择输出窗口](fig/ch3-original/l01_3.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="阅读显著性">
+
+<p class="path-frame-title">阅读显著性</p>
+
+查看置换次数和显著性分组。
+
+![阅读显著性](fig/ch3-annotated/l01_4.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="阅读聚类类型">
+
+<p class="path-frame-title">阅读聚类类型</p>
+
+对照 HH、LL、HL、LH 和显著性。
+
+![阅读聚类类型](fig/ch3-original/l01_5.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 示例中有 6 个县在 0.05 水平下显著。先看显著性，再解释聚类方向。
+
+### 原始截图与图解索引
+
+<details id="s3.workflow.weights">
+<summary>一、创建空间权重矩阵（步骤 1--5）</summary>
+
 
 1.  **打开权重管理器：**菜单栏 `Tools → Weights Manager`；
 2.  **权重管理器窗口：**点击 `Create`；列表、属性表、Histogram / Connectivity Map / Graph 按钮；
@@ -852,7 +1048,12 @@ R 的结果可以用 GeoDa 复核。操作路径随版本略有差异，核心�
 <figcaption aria-hidden="true">步骤 5 矢量重绘 · 权重摘要：① police ② 设定 ③ 统计量（逐项取自原图）。</figcaption>
 </figure>
 
-### 二、绘制全局 Moran 散点图（步骤 6--12） {#s3.workflow.moran}
+
+</details>
+
+<details id="s3.workflow.moran">
+<summary>二、绘制全局 Moran 散点图（步骤 6--12）</summary>
+
 
 6.  **工具栏图标：**点击 Moran Scatter Plot 图标（悬停提示），或从下拉菜单选 `Univariate Moran's I`；
 7.  **选择变量与权重：**First Variable (X) 选 `POLICE`，Weights 选 `police`，点 OK；
@@ -1017,7 +1218,12 @@ R 的结果可以用 GeoDa 复核。操作路径随版本略有差异，核心�
 <figcaption aria-hidden="true">步骤 12b-3 · GeoDa 原始截图：Distance Scatter Plot: POLICE (3321 data points) 结果（未修改）</figcaption>
 </figure>
 
-### 三、Cluster Maps 局部 LISA（步骤 13--16） {#s3.workflow.lisa}
+
+</details>
+
+<details id="s3.workflow.lisa">
+<summary>三、Cluster Maps 局部 LISA（步骤 13--16）</summary>
+
 
 13. **局部菜单：**工具栏局部 Moran 图标下拉菜单，第 1 项 `Univariate Local Moran's I`；下面还有 Median / Bivariate / Differential / EB Rate / Local G / G\* / Geary / Quantile LISA / Neighbor Match 等；
 14. **参数与窗口：**选变量与权重；在 `What windows to open?` 勾选 Significance Map、Cluster Map（可加 Moran Scatter Plot），点 OK；
@@ -1341,6 +1547,9 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
 **本例结果：**在 GeoDa 中创建并保存权重（police.gal，82 观测、平均 5.29 个邻居），能画出 Univariate Moran\'s I 散点图并读出 I = 0.087，能画出 LISA 显著性图与聚类图并区分 HH/LL/HL/LH（本例 76 个不显著、6 个 p≤0.05）。**注意：**截图使用 POLICE（FIPS，82 县）与 POLICE/POP 变量；本章 R 代码主要用 Columbus（POLYID，49 社区），菜单路径相同，只需替换 ID 与变量。GeoDa 的置换 p 值因随机抽样可能与 R 末位不同，只要 I 一致、p 值量级一致即可。
 :::
 
+
+</details>
+
 ## 常见报错与排查 {#s3.11}
 
 <span id="sec-3-11"></span>
@@ -1349,7 +1558,6 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
   ---------------------------------------------------- ------------------------------------------------ --------------------------------------------------------------------------------
   `Error: object 'CRIME' not found`                    没有绑定数据框，或绑定了错误的数据框             用 `col$CRIME` 写法，或 `attach(col)` 后记得 `detach()`
   `weights: wq` 长度与数据不一致                       权重和数据行数或顺序不同                         用 `row.names = as.character(col$POLYID)` 构造，并检查 `attr(nb, "region.id")`
-  `moran.test(CRIME, polrook, 999)` 结果像随机化检验   第三个位置参数是 `randomisation`，不是置换次数   置换检验用 `moran.mc(CRIME, polrook, nsim = 999)`
   `lag.listw(CRIME, wq)` 报错                          参数顺序写反                                     正确顺序是 `lag.listw(wq, CRIME)`：先权重后变量
   5NN 权重不对称                                       正常现象：A 的 5 个最近邻不一定包含 A            无需修复；但要知道 Moran\'s I 在非对称权重下仍可计算
   `Error in density(morp)`                             `morp` 里混入了观测值或其他非数值元素            用 `res[-length(res)]` 去掉最后一个观测值
@@ -1389,4 +1597,116 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
 .ip-caption{font-size:12.5px;color:#4b5b6b;padding:6px 4px 2px}
 @media(max-width:800px){.ip-grid{grid-template-columns:1fr}}
 </style>
+```
+
+```{=html}
+<style>
+.operation-path { margin: 16px 0 25px; padding: 14px 16px; background: #edf5f9; border: 1px solid #d6e6ed; border-radius: 9px; }
+.operation-path p { margin: 0; }
+.operation-path ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); padding: 0; gap: 8px; list-style-position: inside; }
+.operation-path li { background: white; border-radius: 6px; padding: 8px; border: 1px solid #cddfe9; transition: background-color .28s, color .28s; }
+.operation-path li[aria-current="step"] { background: #165675; color: white; }
+.path-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.path-controls button { font: inherit; font-size: .88em; padding: 3px 10px; color: #154263; background: white; border: 1px solid #96b8cb; border-radius: 5px; cursor: pointer; }
+.path-controls span { font-size: .85em; }
+.path-picker { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.path-picker button { font: inherit; font-size: .8em; padding: 3px 9px; border: 1px solid #b5cddc; color: #154263; border-radius: 5px; background: white; cursor: pointer; }
+.path-picker button[aria-current="step"] { color: white; background: #165675; border-color: #165675; }
+.path-frames { margin: 12px 0; background: white; border: 1px solid #cddfe9; border-radius: 7px; }
+.path-frame { padding: 12px 15px; min-height: 258px; }
+.path-frame[hidden] { display: none !important; }
+.path-frame:not([hidden]) { animation: path-appear .35s ease-out; }
+.path-frame .path-frame-title { font-weight: 700; color: #154263; }
+.path-frame figure, .path-frame .figure, .path-frame p:has(> img) { margin: 8px 0 0; text-align: center; }
+.path-frame img { display: inline-block; max-width: 100%; height: auto; max-height: 155px; object-fit: contain; }
+.path-frame table { margin-top: 12px; font-size: .85em; }
+.path-frame pre { margin: 8px 0 0; }
+.path-controls button:disabled { opacity: .52; cursor: default; }
+.path-weight-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 14px; font-size: .86em; }
+.path-weight-rules span { background: #eaf3f8; padding: 8px 10px; border-radius: 4px; }
+@keyframes path-appear { from { opacity: .32; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .path-frame:not([hidden]) { animation: none; } }
+.ch3-animation .path-frame img { max-height: min(60vh, 480px); }
+.ch3-animation .path-frame { min-height: 0; }
+</style>
+<script>
+document.querySelectorAll('.ch3-animation').forEach((path) => {
+  const frames = Array.from(path.querySelectorAll('.path-frame'));
+  const picker = document.createElement('div');
+  picker.className = 'path-picker';
+  const controls = document.createElement('div');
+  controls.className = 'path-controls';
+
+  function button(label, action) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.textContent = label;
+    element.addEventListener('click', action);
+    return element;
+  }
+
+  const previous = button('上一步', () => jump(index - 1));
+  const next = button('下一步', () => jump(index + 1));
+  const play = button('播放动画', toggle);
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  const steps = frames.map((frame, position) => {
+    const name = frame.dataset.step;
+    const step = button(name, () => jump(position));
+    picker.append(step);
+    return step;
+  });
+  controls.append(play, previous, next, status);
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', '选择操作步骤');
+  const stage = path.querySelector('.path-frames');
+  stage.before(picker);
+  stage.after(controls);
+
+  let index = 0;
+  let timer;
+  const delay = 4500;
+
+  function render() {
+    frames.forEach((frame, position) => {
+      const active = position === index;
+      frame.hidden = !active;
+      if (active) steps[position].setAttribute('aria-current', 'step');
+      else steps[position].removeAttribute('aria-current');
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === frames.length - 1;
+    status.textContent = (index + 1) + ' / ' + frames.length;
+    play.textContent = timer !== undefined ? '暂停' :
+      index === frames.length - 1 ? '重播' : index === 0 ? '播放动画' : '继续播放';
+  }
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+
+  function jump(position) {
+    stop();
+    index = position;
+    render();
+  }
+
+  function toggle() {
+    if (timer !== undefined) {
+      stop();
+    } else {
+      if (index === frames.length - 1) index = 0;
+      timer = window.setInterval(() => {
+        index += 1;
+        if (index === frames.length - 1) stop();
+        render();
+      }, delay);
+    }
+    render();
+  }
+
+  render();
+});
+</script>
 ```

@@ -1,0 +1,322 @@
+---
+title: "chapter3"
+author: "ayidana"
+date: "2026-08-27"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 第3章程序（译本第 36–39 页）
+
+# 目标3.1
+
+```{r}
+# 先读入 police，再载入 Columbus，两个样本各用自己的权重
+police <- read.csv("../data/police/police.csv", header = TRUE)
+library(spdep)
+# 原书如此。若当前版本找不到该函数，可单独跳过此行。
+spdep()
+polgal <- read.gal("../data/police/policerook.gal", override.id = TRUE)
+
+data(columbus)
+
+attach(columbus)
+
+help(nb2listw)
+```
+
+# 3.2.1例子
+
+```{r}
+colqueen <- nb2listw(col.gal.nb)    # 将邻居编号转成可计算的空间权重
+
+class(colqueen)
+
+summary(colqueen)
+
+colqueen$weights    # 查看每个地区分配给邻居的权重
+```
+
+# 3.2.2 练习
+
+```{r}
+polrook <- nb2listw(polgal)    # 对照前面的 Queen 邻接，Rook 只认共边
+summary(polrook)
+
+polrook$weights
+```
+
+# 3.3.1 正态和随机推断
+
+```{r}
+help(moran.test)
+# 固定 CRIME 和权重，比较正态假设与随机化假设下的双侧检验
+moran.test(CRIME,
+           colqueen,
+           randomisation = FALSE,
+           alternative = "two.sided")
+mornorINC <- moran.test(INC,
+                        colqueen,
+                        randomisation = FALSE,
+                        alternative = "two.sided")
+print(mornorINC)
+class(mornorINC)
+
+mornorINC$statistic    # 提取统计量，区别于检验的 p 值
+
+moran.test(CRIME, colqueen, alternative = "two.sided")
+
+moran.test(CRIME, colqueen)    # 留意默认备择方向与上面双侧检验的区别
+```
+
+# 3.3.2 置换推断
+
+```{r}
+morpermCRIME <- moran.mc(CRIME, colqueen, 99)    # 固定地图，打乱观测值 99 次
+
+morpermCRIME
+
+morpermCRIME$res
+
+set.seed(123456)    # 固定随机种子，便于复现排列结果
+
+morpermCRIME <- moran.mc(CRIME, colqueen, 99)
+
+morpermCRIME$res
+```
+
+# 3.3.3 点图推断分布
+
+```{r}
+morp <- morpermCRIME$res[1:length(morpermCRIME$res) - 1]    # 取前 99 个模拟值，末项是观测值
+
+zz <- density(morp)
+
+# 原书使用 plot.density，部分 R 版本不能直接调用此方法。
+plot.density <- getS3method("plot", "density")
+
+plot.density(
+  zz,
+  main = "Moran's I Permutation Test",
+  xlab = "Reference Distribution",
+  xlim = c(-0.3, 0.7),
+  ylim = c(0, 6),
+  lwd = 2,
+  col = 2
+)
+# 直方图显示零假设下的参考分布，竖线标出实际统计量
+hist(morp, freq = F, add = T)
+
+abline(v = morpermCRIME$statistic,lwd = 2,col = 4)
+
+detach(columbus)
+```
+
+# 3.3.4 联系
+
+```{r}
+attach(police)
+# 切换到 police 后，先确认权重也已切换
+moran.test(CRIME,
+           polrook,
+           randomisation = FALSE,
+           alternative = "two.sided")
+
+moran.test(CRIME, polrook, alternative = "two.sided")
+# 译本原文为 moran.test，第三个参数并不表示置换次数。
+moran.mc(CRIME, polrook, nsim = 999, alternative = "greater")
+```
+
+# 3.4.1 例子
+
+```{r}
+detach(police)
+
+attach(columbus)
+
+xx <- cbind(CRIME, INC, HOVAL)    # 将多个变量按列拼接，保持地区顺序
+
+xx
+
+wxx <- lag.listw(colqueen, xx)    # 每一列分别计算邻居加权平均
+
+wxx
+
+attributes(colqueen)
+
+colqueen$neighbours[1]
+
+colqueen$weights[1]
+
+(xx[2, ] + xx[3, ]) / 2    # 手算第一行，与 wxx 的第一行核对
+
+summary(xx)
+
+summary(wxx)
+
+detach(columbus)
+```
+
+# 3.4.2 练习
+
+```{r}
+attach(police)
+
+# 比较原变量和邻域均值的极差，观察平滑效果
+policex <- cbind(CRIME, POLICE, INC)
+
+wpolicex <- lag.listw(polrook, policex)
+
+summary(policex)
+
+summary(wpolicex)
+
+detach(police)
+```
+
+# 3.5.1 例子
+
+```{r}
+attach(columbus)
+
+# jpeg(file="../fig/fig_3.2.jpg")
+
+# 横轴为本地值，纵轴为空间滞后
+moran.plot(CRIME, colqueen)
+
+# dev.off()
+
+# moran.plot() 函数虽然主要用来画图，但返回值是一个影响度量矩阵
+## 默认 quiet=FALSE 时还会打印有影响观测的 ID 表；quiet=TRUE 只抑制打印，不改变返回值
+# inf <- moran.plot(CRIME, colqueen, quiet = TRUE)
+```
+
+<!--
+moran.plot 返回的影响度量的指标具体含义和判读标准
+
+1.is_inf (是否具有影响力)：
+  一个逻辑值（TRUE/FALSE），是综合判断的最终结论。如果该观测点在任何一个后续指标中被判定为“有影响力”，
+此列就会标记为 TRUE（在R的默认输出中可能显示为星号 *）。
+2.dfb.1_ 与 dfb.x (DFBETAS)
+  衡量剔除该观测点后，回归系数的变化程度。dfb.1_ 对应截距项的变化，dfb.x对应斜率项（即 Moran's I 的主要部分）的变化。该值是标准化后的变化量。
+  判读标准：通常，绝对值大于 2/√n 或 1 被认为是显著的。其中 n 是样本量。对于你的49个观测点，阈值约为2/√49 ≈ 0.286。绝对值越大，说明该点对回归系数的影响越强。
+3.dffit (DFFITS)
+  衡量剔除该观测点后，其自身预测值的变化程度。它是标准化后的差异，综合了杠杆率和残差的信息。
+  判读标准：绝对值大于 3 × √(p / (n-p)) 时通常被视为有影响力，其中 p 是模型参数个数（这里为2），n 是样本量。对于你的数据，阈值约为 3 × √(2/47) ≈ 0.619。绝对值越大，影响越强
+4.cov.r (COVRATIO)
+  衡量剔除该观测点后，回归系数估计的协方差矩阵行列式的变化比例。它反映了该点对回归系数估计精度的整体影响。
+  判读标准：该值越远离 1 越有影响力。通常，|1 - cov.r| > 3p/(n-p) 被视为有影响。对于你的数据，阈值约为 3*2/47 ≈ 0.128，即 cov.r 小于 0.872 或大于 1.128 值得关注。
+5.cook.d (库克距离)
+  这是最常用的综合性影响指标，同时考虑了残差大小和杠杆率，衡量剔除该观测点后，所有拟合值变化的总体程度。
+  判读标准：普遍认为 Cook's D > 1 是高度有影响力的标志。也有观点认为，若其对应的F分布概率超过50%，也视为有影响，但 >1 的阈值更常用。
+6.hat (杠杆值)
+  衡量观测点在自变量空间中的“极端”程度。高杠杆值的点，其自变量值远离均值，有潜力对回归线产生较大影响。
+  判读标准：通常，hat 值大于 3 × (p / n) 被视为高杠杆点。对于你的数据，阈值约为 3 * (2/49) ≈ 0.122。值越大，代表该点在自变量空间越“极端”。
+-->
+
+# 3.5.2 标准化的Moran散点图
+
+```{r}
+x <- CRIME
+zx <- (x - mean(x)) / sd(x)    # 去均值并除以样本标准差
+mean(zx)
+var(zx)
+
+wfile <- colqueen
+wzx <- lag.listw(wfile, zx)    # 对已标准化的变量求空间滞后
+
+morlm <- lm(wzx ~ zx)          # 无孤岛且行标准化时，斜率等于 Moran 指数
+summary(morlm)
+
+aa <- morlm$coefficient[1]
+mori <- morlm$coefficient[2]
+aa
+mori
+
+# jpeg(file="../fig/fig_3.3.jpg")
+
+par(pty = "s")                                                 # 让绘图区域是正方形，Moran 散点图常用
+plot(zx, wzx, xlab = "CRIME", ylab = "Spatial Lag of CRIME")
+abline(aa, mori)
+abline(h = 0, lty = 2)                                         # 画水平零线，虚线
+abline(v = 0, lty = 2)                                         # 画垂直零线，虚线
+title(paste("Moran Scatterplot I=", format(round(mori, 4))))   # 标题里显示 Moran’s I，保留 4 位小数
+# 封装作图步骤，函数内部应使用传入的数据重新算滞后
+
+# dev.off()
+
+# 封装成 moran.plot2() 函数
+moran.plot2 <- function(x, wfile){
+  xname <- deparse(substitute(x))                              # 获取传入变量的名字字符串
+  zx <- (x - mean(x)) / sd(x)
+  wzx <- lag.listw(wfile, zx)
+  morlm <- lm(wzx ~ zx)
+  aa <- morlm$coefficients[1]                                  # 截距
+  mori <- morlm$coefficient[2]                                 # 斜率/Moran’s I
+  par(pty = "s")
+  plot(zx,wzx,xlab = xname,ylab = paste("Spatial Lag of ", xname))
+  abline(aa, mori, col = 2)
+  abline(h = 0, lty = 2, col = 4)                              # 红色回归线
+  abline(v = 0, lty = 2, col = 4)                              # 蓝色虚线零线
+  title(paste("Moran Scatterplot I=", format(round(mori, 4))))
+}
+
+source("./moran.plot2.R")
+
+# jpeg(file="../fig/fig_3.4.jpg")
+
+moran.plot2(CRIME,colqueen)
+
+# dev.off()
+```
+
+# 3.5.3 练习
+
+```{r}
+source("./moran.plot2.R")
+
+detach(columbus)
+attach(police)
+
+# jpeg(file="../fig/fig_3.5.jpg")
+
+# 用 polrook 权重和 INC 变量画标准化 Moran 散点图
+moran.plot2(INC, polrook)
+
+# dev.off()
+
+# 与 spdep 的 moran.plot 比较
+# 原始变量版
+moran.plot(INC, polrook)
+# 标准化变量版，便于和 moran.plot2 同尺度比较
+zx <- (INC - mean(INC)) / sd(INC)
+moran.plot(zx, polrook)
+
+# 并排比较
+par(mfrow = c(1, 2))
+moran.plot2(INC, polrook)
+moran.plot(zx, polrook)
+par(mfrow = c(1, 1))
+
+# 尝试其他变量
+moran.plot2(POLICE, polrook)
+moran.plot(POLICE, polrook)
+
+# 尝试其他空间权重
+## 二元权重
+polB <- nb2listw(polgal, style = "B")
+## 行标准化（polrook 默认也是 W）
+polW <- nb2listw(polgal, style = "W")
+## 其他样式，如 "C"、"U"
+polC <- nb2listw(polgal, style = "C")
+polU <- nb2listw(polgal, style = "U")
+
+moran.plot2(INC, polB)
+moran.plot2(INC, polU)
+moran.plot2(CRIME, polB)
+```
+
+
