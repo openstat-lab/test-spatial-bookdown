@@ -5,13 +5,13 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head><body><div class="book-layout">
-<nav class="book-sidebar" aria-label="全书目录"><a href="index.html">空间计量经济学</a><details><summary>1 GeoDa 软件界面与基础操作</summary><a href="01-geoda-interface.html">章首页</a><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 GeoDa 软件界面概览</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.3 浮动工具栏（Floating Toolbar）</a></li><li><a href="01-geoda-interface.html#sec-1-4">1.4 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.5 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.6 空间权重管理（Weights Manager）</a></li><li><a href="01-geoda-interface.html#sec-1-7">1.7 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.8 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.9 空间自相关分析</a></li><li><a href="01-geoda-interface.html#sec-1-10">1.10 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.11 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.12 当前版本的 Clusters 菜单</a></li><li><a href="01-geoda-interface.html#本章实操验收">1.13 本章实操验收</a></li></ol></details><details><summary>2 导入空间数据与构建空间权重</summary><a href="02-spatial-data-weights.html">章首页</a><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.2 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.2.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#连接前的检查">2.2.2 连接前的检查</a></li></ol></li><li><a href="02-spatial-data-weights.html#police-merge-gallery">2.3 POLICE 空间图层的属性连接</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#police-join-inputs">2.3.1 边界图层与属性数据的准备</a></li><li><a href="02-spatial-data-weights.html#police-join-key">2.3.2 基于 FIPS 的属性连接</a></li><li><a href="02-spatial-data-weights.html#police-join-output">2.3.3 合并结果的核对与导出</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.3.4 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#datasets-columbus-police">2.4 合并后的 Shapefile 与分析变量</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#完整图层的几何与统计属性">2.4.1 完整图层的几何与统计属性</a></li><li><a href="02-spatial-data-weights.html#导入与属性检查">2.4.2 导入与属性检查</a></li><li><a href="02-spatial-data-weights.html#从完整图层到空间权重">2.4.3 从完整图层到空间权重</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.5 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.5.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.5.3 GeoDa 与 R 的权重表示</a></li><li><a href="02-spatial-data-weights.html#columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与 POLICE 五近邻的结果</a></li><li><a href="02-spatial-data-weights.html#读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID 对齐</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.6 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.6.2 犯罪指标的分级展示</a></li><li><a href="02-spatial-data-weights.html#geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</a></li><li><a href="02-spatial-data-weights.html#常见问题与排查">2.6.4 常见问题与排查</a></li></ol></li><li><a href="02-spatial-data-weights.html#visualization-original-vector">2.7 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#平行坐标图">2.7.1 平行坐标图</a></li><li><a href="02-spatial-data-weights.html#气泡图">2.7.2 气泡图</a></li><li><a href="02-spatial-data-weights.html#三维散点图">2.7.3 三维散点图</a></li><li><a href="02-spatial-data-weights.html#散点图">2.7.4 散点图</a></li><li><a href="02-spatial-data-weights.html#散点图矩阵">2.7.5 散点图矩阵</a></li><li><a href="02-spatial-data-weights.html#条件地图">2.7.6 条件地图</a></li><li><a href="02-spatial-data-weights.html#条件散点图">2.7.7 条件散点图</a></li><li><a href="02-spatial-data-weights.html#条件箱线图">2.7.8 条件箱线图</a></li><li><a href="02-spatial-data-weights.html#条件直方图">2.7.9 条件直方图</a></li><li><a href="02-spatial-data-weights.html#箱线图">2.7.10 箱线图</a></li><li><a href="02-spatial-data-weights.html#直方图">2.7.11 直方图</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.8 本章小结</a></li></ol></details><details open><summary>3 空间自相关：空间滞后与 Moran 指数</summary><a href="03-spatial-autocorrelation.html" aria-current="page">章首页</a><ol><li><a href="03-spatial-autocorrelation.html#s3.1">学习目标与本章路线</a></li><li><a href="03-spatial-autocorrelation.html#s3.2">3.1 从邻接表到空间权重对象</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#s3.3">3.1.1 nb2listw 的用法与权重编码</a></li><li><a href="03-spatial-autocorrelation.html#原书数据与权重对象">3.1.2 原书数据与权重对象</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.4">3.2 全局 Moran 指数与检验方法</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#moran.test-的用法">3.2.1 moran.test 的用法</a></li><li><a href="03-spatial-autocorrelation.html#moran.mc-的用法">3.2.2 moran.mc 的用法</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.5">3.3 Columbus 的解析检验</a></li><li><a href="03-spatial-autocorrelation.html#s3.6">3.4 Columbus 的置换检验与参考分布</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#置换推断">3.4.1 置换推断</a></li><li><a href="03-spatial-autocorrelation.html#绘制推断分布">3.4.2 绘制推断分布</a></li><li><a href="03-spatial-autocorrelation.html#同一批置换的右尾与双侧比较">3.4.3 同一批置换的右尾与双侧比较</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.7">3.5 POLICE 数据的空间自相关</a></li><li><a href="03-spatial-autocorrelation.html#s3.8">3.6 空间滞后变量</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的空间滞后">3.6.1 Columbus 的空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#police-的空间滞后">3.6.2 POLICE 的空间滞后</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.9">3.7 Moran 散点图</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的-moran-散点图">3.7.1 Columbus 的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</a></li><li><a href="03-spatial-autocorrelation.html#项目数据的交互图">3.7.4 项目数据的交互图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.10">3.8 GeoDa 对照操作</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#创建空间权重矩阵">3.8.1 创建空间权重矩阵</a></li><li><a href="03-spatial-autocorrelation.html#单变量-moran-散点图">3.8.2 单变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#双变量-moran-散点图">3.8.3 双变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#经验贝叶斯率-moran-散点图">3.8.4 经验贝叶斯率 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#空间相关图">3.8.5 空间相关图</a></li><li><a href="03-spatial-autocorrelation.html#距离散点图">3.8.6 距离散点图</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-与-lisa-图">3.8.7 局部 Moran 与 LISA 图</a></li><li><a href="03-spatial-autocorrelation.html#原始截图与图解索引">3.8.8 原始截图与图解索引</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.11">3.9 常见报错与排查</a></li><li><a href="03-spatial-autocorrelation.html#s3.12">3.10 综合复核与小结</a></li></ol></details></nav>
+<nav class="book-sidebar" aria-label="全书目录"><a href="index.html">空间计量经济学</a><details><summary>1 GeoDa 软件界面与基础操作</summary><a href="01-geoda-interface.html">章首页</a><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 GeoDa 软件界面概览</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.3 浮动工具栏（Floating Toolbar）</a></li><li><a href="01-geoda-interface.html#sec-1-4">1.4 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.5 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.6 空间权重管理（Weights Manager）</a></li><li><a href="01-geoda-interface.html#sec-1-7">1.7 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.8 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.9 空间自相关分析</a></li><li><a href="01-geoda-interface.html#sec-1-10">1.10 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.11 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.12 当前版本的 Clusters 菜单</a></li><li><a href="01-geoda-interface.html#本章实操验收">1.13 本章实操验收</a></li></ol></details><details><summary>2 导入空间数据与构建空间权重</summary><a href="02-spatial-data-weights.html">章首页</a><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.2 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.2.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#连接前的检查">2.2.2 连接前的检查</a></li></ol></li><li><a href="02-spatial-data-weights.html#police-merge-gallery">2.3 POLICE 空间图层的属性连接</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#police-join-inputs">2.3.1 边界图层与属性数据的准备</a></li><li><a href="02-spatial-data-weights.html#police-join-key">2.3.2 基于 FIPS 的属性连接</a></li><li><a href="02-spatial-data-weights.html#police-join-output">2.3.3 合并结果的核对与导出</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.3.4 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#datasets-columbus-police">2.4 合并后的 Shapefile 与分析变量</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#完整图层的几何与统计属性">2.4.1 完整图层的几何与统计属性</a></li><li><a href="02-spatial-data-weights.html#导入与属性检查">2.4.2 导入与属性检查</a></li><li><a href="02-spatial-data-weights.html#从完整图层到空间权重">2.4.3 从完整图层到空间权重</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.5 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.5.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.5.3 GeoDa 与 R 的权重表示</a></li><li><a href="02-spatial-data-weights.html#columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与 POLICE 五近邻的结果</a></li><li><a href="02-spatial-data-weights.html#读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID 对齐</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.6 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.6.2 犯罪指标的分级展示</a></li><li><a href="02-spatial-data-weights.html#geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</a></li><li><a href="02-spatial-data-weights.html#常见问题与排查">2.6.4 常见问题与排查</a></li></ol></li><li><a href="02-spatial-data-weights.html#visualization-original-vector">2.7 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#平行坐标图">2.7.1 平行坐标图</a></li><li><a href="02-spatial-data-weights.html#气泡图">2.7.2 气泡图</a></li><li><a href="02-spatial-data-weights.html#三维散点图">2.7.3 三维散点图</a></li><li><a href="02-spatial-data-weights.html#散点图">2.7.4 散点图</a></li><li><a href="02-spatial-data-weights.html#散点图矩阵">2.7.5 散点图矩阵</a></li><li><a href="02-spatial-data-weights.html#条件地图">2.7.6 条件地图</a></li><li><a href="02-spatial-data-weights.html#条件散点图">2.7.7 条件散点图</a></li><li><a href="02-spatial-data-weights.html#条件箱线图">2.7.8 条件箱线图</a></li><li><a href="02-spatial-data-weights.html#条件直方图">2.7.9 条件直方图</a></li><li><a href="02-spatial-data-weights.html#箱线图">2.7.10 箱线图</a></li><li><a href="02-spatial-data-weights.html#直方图">2.7.11 直方图</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.8 本章小结</a></li></ol></details><details open><summary>3 空间自相关：空间滞后与 Moran 指数</summary><a href="03-spatial-autocorrelation.html" aria-current="page">章首页</a><ol><li><a href="03-spatial-autocorrelation.html#s3.1">学习目标与本章路线</a></li><li><a href="03-spatial-autocorrelation.html#s3.2">3.1 从邻接表到空间权重对象</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#s3.3">3.1.1 nb2listw 的用法与权重编码</a></li><li><a href="03-spatial-autocorrelation.html#columbus-与-police-的空间权重">3.1.2 Columbus 与 POLICE 的空间权重</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.4">3.2 全局 Moran 指数与检验方法</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#moran.test-的用法">3.2.1 moran.test 的用法</a></li><li><a href="03-spatial-autocorrelation.html#moran.mc-的用法">3.2.2 moran.mc 的用法</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.5">3.3 Columbus 的解析检验</a></li><li><a href="03-spatial-autocorrelation.html#s3.6">3.4 Columbus 的置换检验与参考分布</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#置换推断">3.4.1 置换推断</a></li><li><a href="03-spatial-autocorrelation.html#绘制推断分布">3.4.2 绘制推断分布</a></li><li><a href="03-spatial-autocorrelation.html#同一批置换的右尾与双侧比较">3.4.3 同一批置换的右尾与双侧比较</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.7">3.5 POLICE 数据的空间自相关</a></li><li><a href="03-spatial-autocorrelation.html#s3.8">3.6 空间滞后变量</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的空间滞后">3.6.1 Columbus 的空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#police-的空间滞后">3.6.2 POLICE 的空间滞后</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.9">3.7 Moran 散点图</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的-moran-散点图">3.7.1 Columbus 的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</a></li><li><a href="03-spatial-autocorrelation.html#项目数据的交互图">3.7.4 项目数据的交互图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.10">3.8 GeoDa 对照操作</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#创建空间权重矩阵">3.8.1 创建空间权重矩阵</a></li><li><a href="03-spatial-autocorrelation.html#单变量-moran-散点图">3.8.2 单变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#双变量-moran-散点图">3.8.3 双变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#经验贝叶斯率-moran-散点图">3.8.4 经验贝叶斯率 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#空间相关图">3.8.5 空间相关图</a></li><li><a href="03-spatial-autocorrelation.html#距离散点图">3.8.6 距离散点图</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-与-lisa-图">3.8.7 局部 Moran 与 LISA 图</a></li><li><a href="03-spatial-autocorrelation.html#原始截图与图解索引">3.8.8 原始截图与图解索引</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.11">3.9 常见报错与排查</a></li><li><a href="03-spatial-autocorrelation.html#s3.12">3.10 综合复核与小结</a></li></ol></details></nav>
 <main class="book-main"><article><h1 id="spatial-autocorrelation">3 空间自相关分析：Moran
 指数与空间滞后</h1>
 <p>本章回答一个核心问题：<strong>相邻地区之间的属性值是否相似？</strong>先用第二章建立的邻接关系构造空间权重，再计算全局
 Moran's
 I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出
-Moran 散点图。代码下方保留原书的结果供对照。</p>
+Moran 散点图。各代码块下方展示运行结果和读法。</p>
 <div class="callout">
 <p><strong>阅读路线：</strong>理解 listw 的六种标准化方式并构造权重 →
 写出 Moran's I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在
@@ -61,116 +61,125 @@ I、置换检验、空间滞后</td>
 <div class="callout">
 <p><strong>数据约定：</strong>Columbus 有 49 个社区（ID 为
 <code>POLYID</code>），POLICE 有 82 个县（ID 为
-<code>FIPSNO</code>）。两套数据来自不同地区，权重不能混用。原书代码保存在
-<code>chapter3-original/code/chapter3.Rmd</code>。运行原书代码时以
-<code>chapter3-original/code/</code> 为工作目录，配套 POLICE
-数据位于相对路径 <code>../data/police/</code>；网页版通过 MathJax CDN
-渲染公式。</p>
+<code>FIPSNO</code>）。两套数据来自不同地区，权重不能混用。配套代码保存在
+<code>chapter3-original/code/chapter3.Rmd</code>。运行配套代码时以
+<code>chapter3-original/code/</code> 为工作目录，运行输出使用 R 4.6.2 与
+spdep 1.4-3。配套 POLICE 数据位于相对路径
+<code>../data/police/</code>；网页版通过 MathJax CDN 渲染公式。</p>
 </div>
 <h2 id="s3.2">3.1 从邻接表到空间权重对象</h2>
 <p><span id="sec-3-2"></span><span id="sec-3-3"></span></p>
 <h3 id="s3.3">3.1.1 nb2listw 的用法与权重编码</h3>
 <p><code>nb</code> 记录每个地区的邻居。<code>nb2listw()</code>
 按指定规则附加权重，返回后续检验所用的 <code>listw</code> 对象。</p>
-<p><strong>Usage（译本）</strong></p>
+<p><strong>调用格式</strong></p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nb2listw</span>(neighbours, <span class="at">glist=</span><span class="cn">NULL</span>, <span class="at">style=</span><span class="st">&quot;W&quot;</span>, <span class="at">zero.policy=</span><span class="cn">NULL</span>)</span></code></pre></div>
-<p><strong>Arguments（译本）</strong></p>
-<ul>
-<li><strong><code>neighbours</code></strong> — an object of class
-nb</li>
-<li><strong><code>glist</code></strong> — list of general weights
-corresponding to neighbours</li>
-<li><strong><code>style</code></strong> — style can take values “W”,
-“B”, “C”, “U”, “minmax” and “S”</li>
-<li><strong><code>zero.policy</code></strong> — default NULL, use global
-option value; if FALSE stop with error for any empty neighbour sets, if
-TRUE permit the weights list to be formed with zero-length weights
-vectors</li>
-</ul>
-<p>用四个相邻地区 (1—2—3—4) 对照。第 1 地区只有邻居 2，第 2 地区有邻居 1
-和 3。每条相邻关系按方向记录，全矩阵有六个非零位置。</p>
+<p><strong>参数说明</strong></p>
 <table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">编码</th>
-<th style="text-align: right;">第 1 行第 2 列</th>
-<th style="text-align: right;">第 2 行第 1 列</th>
-<th style="text-align: right;">权重总和</th>
-<th style="text-align: left;">计算方式</th>
+<th style="text-align: left;">参数</th>
+<th style="text-align: left;">说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">B</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: left;">相邻记 1</td>
+<td style="text-align: left;"><code>neighbours</code></td>
+<td style="text-align: left;"><code>nb</code>
+类邻接表，记录各地区的邻居位置。</td>
 </tr>
 <tr>
-<td style="text-align: left;">W</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1/2</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: left;">每行分别除以该行邻居数</td>
+<td style="text-align: left;"><code>glist</code></td>
+<td style="text-align: left;">各邻接对的初始权重列表，顺序与
+<code>neighbours</code> 一致。省略时，相邻权重为 1。</td>
 </tr>
 <tr>
-<td style="text-align: left;">C</td>
-<td style="text-align: right;">2/3</td>
-<td style="text-align: right;">2/3</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: left;">六条有向边平分 4</td>
+<td style="text-align: left;"><code>style</code></td>
+<td style="text-align: left;">权重编码，默认为 <code>"W"</code>，也可用
+<code>"B"</code>、<code>"C"</code>、<code>"U"</code>、<code>"minmax"</code>
+或 <code>"S"</code>。</td>
 </tr>
 <tr>
-<td style="text-align: left;">U</td>
-<td style="text-align: right;">1/6</td>
-<td style="text-align: right;">1/6</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: left;">六条有向边平分 1</td>
-</tr>
-<tr>
-<td style="text-align: left;">minmax</td>
-<td style="text-align: right;">1/2</td>
-<td style="text-align: right;">1/2</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: left;">除以最大行和与最大列和中较小者，本例为
-2</td>
-</tr>
-<tr>
-<td style="text-align: left;">S</td>
-<td style="text-align: right;">0.8284</td>
-<td style="text-align: right;">0.5858</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: left;">先按行平方和的平方根缩放，再将总权重调为
-4</td>
+<td style="text-align: left;"><code>zero.policy</code></td>
+<td style="text-align: left;"><code>NULL</code>
+沿用全局设置。<code>FALSE</code> 遇到无邻居地区时报错，<code>TRUE</code>
+允许空权重向量。</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>nb4 <span class="ot">&lt;-</span> spdep<span class="sc">::</span><span class="fu">cell2nb</span>(<span class="dv">1</span>, <span class="dv">4</span>, <span class="at">type =</span> <span class="st">&quot;rook&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (style <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;B&quot;</span>, <span class="st">&quot;W&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;U&quot;</span>, <span class="st">&quot;minmax&quot;</span>, <span class="st">&quot;S&quot;</span>)) {</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">round</span>(spdep<span class="sc">::</span><span class="fu">listw2mat</span>(spdep<span class="sc">::</span><span class="fu">nb2listw</span>(nb4, <span class="at">style =</span> style)), <span class="dv">4</span>))</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>设 <span class="math inline">\(b_{ij}\)</span> 是地区 <span
+class="math inline">\(i\)</span> 到地区 <span
+class="math inline">\(j\)</span> 的初始权重。记行和 <span
+class="math inline">\(r_i=\sum_j b_{ij}\)</span>、列和 <span
+class="math inline">\(c_j=\sum_i b_{ij}\)</span>、总和 <span
+class="math inline">\(T=\sum_{i,j}b_{ij}\)</span>。以下以 <span
+class="math inline">\(n\)</span>
+个地区、无孤岛、初始权重非负为前提。</p>
+<p><strong>B · 基础权重。</strong> 未提供 <code>glist</code> 时，相邻取
+1，其余取 0。提供 <code>glist</code> 时，沿用给定的初始权重。</p>
+<p><span class="math display">\[w_{ij}=b_{ij}.\]</span></p>
+<p><strong>W · 行标准化。</strong>
+每行除以本行总权重。每个地区分配给邻居的权重和为
+1，空间滞后可以读作邻域加权平均。</p>
+<p><span class="math display">\[w_{ij}=\frac{b_{ij}}{r_i}.\]</span></p>
+<p><strong>C · 全局标准化。</strong>
+对所有边使用同一个乘数，使整个权重矩阵的总和等于地区数 <span
+class="math inline">\(n\)</span>。</p>
+<p><span class="math display">\[w_{ij}=\frac{n}{T}b_{ij}.\]</span></p>
+<p><strong>U · 权重总和归一化。</strong>
+每个权重除以全矩阵总权重，得到总和为 1 的矩阵。</p>
+<p><span class="math display">\[w_{ij}=\frac{b_{ij}}{T}.\]</span></p>
+<p><strong>minmax · 按最大行和与最大列和缩放。</strong>
+先分别找最大的行和与列和，再以两者中较小的值作为整个矩阵的共同除数。</p>
+<p><span class="math display">\[w_{ij}=\frac{b_{ij}}{\min(\max_i
+r_i,\max_j c_j)}.\]</span></p>
+<p><strong>S · 方差稳定化。</strong>
+先把每行除以该行的欧几里得范数，再将全矩阵统一缩放，使总权重等于 <span
+class="math inline">\(n\)</span>。</p>
+<p><span class="math display">\[q_i=\sqrt{\sum_j b_{ij}^{2}},\qquad
+u_{ij}=\frac{b_{ij}}{q_i},\qquad
+w_{ij}=\frac{n}{\sum_{k,l}u_{kl}}u_{ij}.\]</span></p>
 <p><span id="数据读入与邻接表"></span></p>
-<h3 id="原书数据与权重对象">3.1.2 原书数据与权重对象</h3>
-<p>下面各代码块保留附件 <code>chapter3.Rmd</code>
-的完整代码。按顺序运行即可延续原书的 <code>attach()</code> 与
-<code>detach()</code> 状态。若当前版本不提供
-<code>spdep()</code>，运行时跳过这一行即可。</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 先读入 police，再载入 Columbus，两个样本各用自己的权重</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>police <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;../data/police/police.csv&quot;</span>, <span class="at">header =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(spdep)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 原书如此。若当前版本找不到该函数，可单独跳过此行。</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">spdep</span>()</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>polgal <span class="ot">&lt;-</span> <span class="fu">read.gal</span>(<span class="st">&quot;../data/police/policerook.gal&quot;</span>, <span class="at">override.id =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(columbus)</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(columbus)</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(nb2listw)</span></code></pre></div>
+<h3 id="columbus-与-police-的空间权重">3.1.2 Columbus 与 POLICE
+的空间权重</h3>
+<p>按顺序运行各代码块。Columbus 从 <code>spdep</code>
+内置数据读取，POLICE 读入配套 CSV 和 Rook 邻接表。用
+<code>packageVersion()</code> 检查当前安装的包版本。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 先读入 police，再载入 Columbus，两个样本各用自己的权重</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>police <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;../data/police/police.csv&quot;</span>, <span class="at">header =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(spdep)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>polgal <span class="ot">&lt;-</span> <span class="fu">read.gal</span>(<span class="st">&quot;../data/police/policerook.gal&quot;</span>, <span class="at">override.id =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(columbus)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(columbus)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">&quot;spdep&quot;</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">Columbus =</span> <span class="fu">nrow</span>(columbus), <span class="at">POLICE =</span> <span class="fu">nrow</span>(police))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">Columbus_Queen =</span> <span class="fu">length</span>(col.gal.nb), <span class="at">POLICE_Rook =</span> <span class="fu">length</span>(polgal))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(nb2listw)</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>[1] &#39;1.4.3&#39;
+
+Columbus   POLICE
+      49       82
+
+Columbus_Queen    POLICE_Rook
+            49             82</code></pre>
+</div>
+<p><strong>结果解读。</strong> 样本数与权重表地区数一一对应。Columbus 的
+Queen 权重使用内置邻接表，POLICE 的 Rook 权重来自配套 GAL。帮助命令在 R
+中打开函数文档，参数见上文。</p>
 <p><span id="columbus-的-queen-权重对象"></span></p>
-<p><strong>Columbus 的 Queen 权重。</strong> 原书从
-<code>col.gal.nb</code> 得到 <code>colqueen</code>，后续 Columbus
+<p><strong>Columbus 的 Queen 权重。</strong> 把 <code>col.gal.nb</code>
+转换为 <code>colqueen</code>，后续 Columbus
 检验、滞后与散点图均使用该对象。</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>colqueen <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(col.gal.nb)    <span class="co"># 将邻居编号转成可计算的空间权重</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -179,12 +188,488 @@ vectors</li>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(colqueen)</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>colqueen<span class="sc">$</span>weights    <span class="co"># 查看每个地区分配给邻居的权重</span></span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>[1] &quot;listw&quot; &quot;nb&quot;
+
+Characteristics of weights list object:
+Neighbour list object:
+Number of regions: 49
+Number of nonzero links: 230
+Percentage nonzero weights: 9.579342
+Average number of links: 4.693878
+Link number distribution:
+
+ 2  3  4  5  6  7  8  9 10
+ 7  7 13  4  9  6  1  1  1
+7 least connected regions:
+1005 1008 1045 1047 1049 1048 1015 with 2 links
+1 most connected region:
+1017 with 10 links
+
+Weights style: W
+Weights constants summary:
+   n   nn S0       S1       S2
+W 49 2401 49 23.48489 204.6687</code></pre>
+<details>
+<summary>
+展开：49 个地区的权重及邻居数
+</summary>
+<pre class="text"><code>[[1]]
+[1] 0.5 0.5
+
+[[2]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[3]]
+[1] 0.25 0.25 0.25 0.25
+
+[[4]]
+[1] 0.25 0.25 0.25 0.25
+
+[[5]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[6]]
+[1] 0.5 0.5
+
+[[7]]
+[1] 0.25 0.25 0.25 0.25
+
+[[8]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[9]]
+[1] 0.125 0.125 0.125 0.125 0.125 0.125 0.125 0.125
+
+[[10]]
+[1] 0.25 0.25 0.25 0.25
+
+[[11]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[12]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[13]]
+[1] 0.25 0.25 0.25 0.25
+
+[[14]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[15]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[16]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[17]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[18]]
+[1] 0.25 0.25 0.25 0.25
+
+[[19]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[20]]
+ [1] 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1
+
+[[21]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[22]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[23]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[24]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[25]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[26]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[27]]
+[1] 0.25 0.25 0.25 0.25
+
+[[28]]
+[1] 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111
+
+[[29]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[30]]
+[1] 0.25 0.25 0.25 0.25
+
+[[31]]
+[1] 0.5 0.5
+
+[[32]]
+[1] 0.25 0.25 0.25 0.25
+
+[[33]]
+[1] 0.25 0.25 0.25 0.25
+
+[[34]]
+[1] 0.25 0.25 0.25 0.25
+
+[[35]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[36]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[37]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[38]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[39]]
+[1] 0.5 0.5
+
+[[40]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[41]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[42]]
+[1] 0.5 0.5
+
+[[43]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[44]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[45]]
+[1] 0.25 0.25 0.25 0.25
+
+[[46]]
+[1] 0.5 0.5
+
+[[47]]
+[1] 0.5 0.5
+
+[[48]]
+[1] 0.25 0.25 0.25 0.25
+
+[[49]]
+[1] 0.3333333 0.3333333 0.3333333
+
+attr(,&quot;mode&quot;)
+[1] &quot;binary&quot;
+attr(,&quot;W&quot;)
+[1] TRUE
+attr(,&quot;comp&quot;)
+attr(,&quot;comp&quot;)$d
+ [1]  2  3  4  4  7  2  4  6  8  4  5  6  4  6  6  7  3  4  3 10  3  6  3  7  7  6  4  9  7  4  2  4
+[33]  4  4  7  5  6  6  2  5  3  2  6  5  4  2  2  4  3</code></pre>
+</details>
+</div>
+<p><strong>结果解读。</strong> <code>class()</code> 显示对象同时具有
+<code>listw</code> 和 <code>nb</code> 类。49 个地区共有 230
+条有向链接，平均每地 4.69 个邻居。W 编码下 <span
+class="math inline">\(S_0=49\)</span>。第一行有两个邻居，各分得
+0.5。</p>
 <p><strong>POLICE 的 Rook 权重。</strong> <code>polrook</code> 由配套
 GAL 转换，用于后续 POLICE 算例。</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>polrook <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal)    <span class="co"># 对照前面的 Queen 邻接，Rook 只认共边</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(polrook)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>polrook<span class="sc">$</span>weights</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>polrook <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal)    <span class="co"># 对照前面的 Queen 邻接，Rook 只认共边</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(polrook)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>polrook<span class="sc">$</span>weights</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>Characteristics of weights list object:
+Neighbour list object:
+Number of regions: 82
+Number of nonzero links: 402
+Percentage nonzero weights: 5.978584
+Average number of links: 4.902439
+Link number distribution:
+
+ 2  3  4  5  6  7
+ 1 13 16 23 21  8
+1 least connected region:
+28045 with 2 links
+8 most connected regions:
+28145 28071 28135 28043 28155 28007 28163 28085 with 7 links
+
+Weights style: W
+Weights constants summary:
+   n   nn S0       S1       S2
+W 82 6724 82 35.14864 332.3231</code></pre>
+<details>
+<summary>
+展开：82 个县的权重及邻居数
+</summary>
+<pre class="text"><code>[[1]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[2]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[3]]
+[1] 0.25 0.25 0.25 0.25
+
+[[4]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[5]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[6]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[7]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[8]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[9]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[10]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[11]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[12]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[13]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[14]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[15]]
+[1] 0.25 0.25 0.25 0.25
+
+[[16]]
+[1] 0.25 0.25 0.25 0.25
+
+[[17]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[18]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[19]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[20]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[21]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[22]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[23]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[24]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[25]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[26]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[27]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[28]]
+[1] 0.25 0.25 0.25 0.25
+
+[[29]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[30]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[31]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[32]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[33]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[34]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[35]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[36]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[37]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[38]]
+[1] 0.25 0.25 0.25 0.25
+
+[[39]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[40]]
+[1] 0.25 0.25 0.25 0.25
+
+[[41]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[42]]
+[1] 0.25 0.25 0.25 0.25
+
+[[43]]
+[1] 0.25 0.25 0.25 0.25
+
+[[44]]
+[1] 0.25 0.25 0.25 0.25
+
+[[45]]
+[1] 0.25 0.25 0.25 0.25
+
+[[46]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[47]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[48]]
+[1] 0.25 0.25 0.25 0.25
+
+[[49]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[50]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[51]]
+[1] 0.25 0.25 0.25 0.25
+
+[[52]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[53]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[54]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[55]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[56]]
+[1] 0.25 0.25 0.25 0.25
+
+[[57]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[58]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[59]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[60]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[61]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[62]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[63]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[64]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[65]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[66]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[67]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[68]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[69]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[70]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[71]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[72]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[73]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[74]]
+[1] 0.25 0.25 0.25 0.25
+
+[[75]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[76]]
+[1] 0.25 0.25 0.25 0.25
+
+[[77]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[78]]
+[1] 0.25 0.25 0.25 0.25
+
+[[79]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[80]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[81]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[82]]
+[1] 0.5 0.5
+
+attr(,&quot;mode&quot;)
+[1] &quot;binary&quot;
+attr(,&quot;W&quot;)
+[1] TRUE
+attr(,&quot;comp&quot;)
+attr(,&quot;comp&quot;)$d
+ [1] 3 3 4 3 3 5 5 5 6 7 7 6 5 6 4 4 5 5 7 6 3 5 6 6 7 6 5 4 7 5 5 6 5 5 5 6 7 4 6 4 7 4 4 4 4 6 5 4
+[49] 5 3 4 6 5 3 6 4 6 6 5 5 6 6 5 6 3 7 5 5 5 6 6 3 3 4 3 4 5 4 6 3 3 2</code></pre>
+</details>
+</div>
+<p><strong>结果解读。</strong> 82 个县有 402 条有向链接，平均 4.90
+个邻居。本例首县有三个邻居，权重各约为 0.3333。</p>
 <h2 id="s3.4">3.2 全局 Moran 指数与检验方法</h2>
 <p><span id="sec-3-4"></span><span id="定义与方向"></span></p>
 <p>全局 Moran's I 衡量整个研究区中”相邻地区的值是否相似”。对变量 <span
@@ -245,54 +730,88 @@ class="math inline">\(H_0\)</span>：变量在空间上随机分布（无空间�
 <p><span class="math display">\[E(I)=-\frac{1}{n-1}.\]</span></p>
 </div>
 <h3 id="moran.test-的用法">3.2.1 moran.test 的用法</h3>
-<p><strong>Usage（译本）</strong></p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(x, listw, <span class="at">randomisation=</span><span class="cn">TRUE</span>, <span class="at">zero.policy=</span><span class="cn">NULL</span>,</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">alternative=</span><span class="st">&quot;greater&quot;</span>, <span class="at">rank =</span> <span class="cn">FALSE</span>, <span class="at">na.action=</span>na.fail, <span class="at">spChk=</span><span class="cn">NULL</span>,</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">adjust.n=</span><span class="cn">TRUE</span>)</span></code></pre></div>
-<p><strong>Arguments（译本）</strong></p>
-<ul>
-<li><p><strong><code>x</code></strong> — 数值向量，长度与 listw
-中的地区数一致，排列顺序也要相同。 a numeric vector the same length as
-the neighbours list in listw</p></li>
-<li><p><strong><code>listw</code></strong> — 由 nb2listw
-等函数生成的空间权重对象。 a listw object created for example by
-nb2listw</p></li>
-<li><p><strong><code>randomisation</code></strong> — 默认
-TRUE，用随机化假设计算方差；FALSE 用正态假设计算方差。 variance of I
-calculated under the assumption of randomisation, if FALSE
-normality</p></li>
-<li><p><strong><code>zero.policy</code></strong> — NULL
-沿用全局设置。对无邻居地区，TRUE 令滞后值为零，FALSE 令其为 NA。 default
-NULL, use global option value; if TRUE assign zero to the lagged value
-of zones without neighbours, if FALSE assign NA</p></li>
-<li><p><strong><code>alternative</code></strong> — 备择方向。greater
-为右尾（默认），less 为左尾，two.sided 为双侧。 a character string
-specifying the alternative hypothesis, must be one of greater (default),
-less or two.sided.</p></li>
-<li><p><strong><code>rank</code></strong> — 连续变量默认
-FALSE。对秩数据，TRUE 采用 Cliff 和 Ord 提出的秩修正。 logical value -
-default FALSE for continuous variables, if TRUE, uses the adaptation of
-Moran’s I for ranks suggested by Cliff and Ord (1981, p. 46)</p></li>
-<li><p><strong><code>na.action</code></strong> — 默认 na.fail
-遇缺失值即停止。na.omit 或 na.exclude
-会相应删减权重，可能产生孤岛。仅未用 glist 的权重可如此删减。na.pass
-在计算空间滞后时以零替代缺失值。 a function (default na.fail), can also
-be na.omit or na.exclude - in these cases the weights list will be
-subsetted to remove NAs in the data. It may be necessary to set
-zero.policy to TRUE because this subsetting may create no-neighbour
-observations. Note that only weights lists created without using the
-glist argument to nb2listw may be subsetted. If na.pass is used, zero is
-substituted for NA values in calculating the spatial lag</p></li>
-<li><p><strong><code>spChk</code></strong> —
-是否检查数据向量的名称与空间对象的地区标识一致。NULL 使用全局选项。
-should the data vector names be checked against the spatial objects for
-identity integrity, TRUE, or FALSE, default NULL to use
-get.spChkOption()</p></li>
-<li><p><strong><code>adjust.n</code></strong> — 默认
-TRUE，从有效样本数中扣除无邻居的地区；FALSE 不调整样本数。 default TRUE,
-if FALSE the number of observations is not adjusted for no-neighbour
-observations, if TRUE, the number of observations is adjusted</p></li>
-</ul>
+<p><strong>调用格式</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(x, listw, <span class="at">randomisation =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">zero.policy =</span> <span class="fu">attr</span>(listw, <span class="st">&quot;zero.policy&quot;</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>, <span class="at">rank =</span> <span class="cn">FALSE</span>, <span class="at">na.action =</span> na.fail,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">spChk =</span> <span class="cn">NULL</span>, <span class="at">adjust.n =</span> <span class="cn">TRUE</span>, <span class="at">drop.EI2 =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>参数说明</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">参数</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>x</code></td>
+<td
+style="text-align: left;">数值向量，长度与地区数相同，顺序与权重对象一致。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>listw</code></td>
+<td style="text-align: left;">由 <code>nb2listw()</code>
+等函数创建的空间权重对象。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>randomisation</code></td>
+<td style="text-align: left;"><code>TRUE</code>
+使用随机化方差，<code>FALSE</code> 使用正态假设下的方差。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>zero.policy</code></td>
+<td
+style="text-align: left;">默认沿用权重对象的孤岛设置。允许孤岛时，其空间滞后取
+0。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>alternative</code></td>
+<td style="text-align: left;"><code>greater</code>
+为右尾（默认），<code>less</code> 为左尾，<code>two.sided</code>
+为双侧。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rank</code></td>
+<td style="text-align: left;">默认 <code>FALSE</code>。<code>TRUE</code>
+时采用适用于秩数据的方差修正。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>na.action</code></td>
+<td
+style="text-align: left;">默认遇到缺失值即停止。省略或排除缺失记录时会相应缩减权重，仅适用于未传入
+<code>glist</code> 的权重。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>spChk</code></td>
+<td
+style="text-align: left;">是否检查向量名称与权重的地区标识一致，<code>NULL</code>
+沿用全局设置。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>adjust.n</code></td>
+<td style="text-align: left;">默认从有效样本数中扣除无邻居的地区。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>drop.EI2</code></td>
+<td style="text-align: left;">默认 <code>FALSE</code>。设为
+<code>TRUE</code> 时模拟旧版 CrimeStat 的方差计算。</td>
+</tr>
+</tbody>
+</table>
+<p>计算方差还需两个权重常数。设 <span
+class="math inline">\(r_i^{(W)}\)</span> 与 <span
+class="math inline">\(c_i^{(W)}\)</span> 分别是权重矩阵 <span
+class="math inline">\(W\)</span> 的第 <span
+class="math inline">\(i\)</span> 行与第 <span
+class="math inline">\(i\)</span> 列之和，则</p>
+<p><span
+class="math display">\[S_1=\frac{1}{2}\sum_{i,j}(w_{ij}+w_{ji})^2,\qquad
+S_2=\sum_i(r_i^{(W)}+c_i^{(W)})^2.\]</span></p>
 <p>方差有两种假设：</p>
 <ul>
 <li><strong>正态假设（normality）</strong>：观测值服从独立同分布的正态分布，方差只依赖权重：</li>
@@ -314,15 +833,11 @@ class="math display">\[V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2
 class="math inline">\(Z=\frac{I-E(I)}{\sqrt{V}}\)</span>
 近似服从标准正态分布，据此计算 p 值。</p>
 <h3 id="moran.mc-的用法">3.2.2 moran.mc 的用法</h3>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.mc</span>(x, listw, nsim, <span class="at">zero.policy =</span> <span class="fu">attr</span>(listw, <span class="st">&quot;zero.policy&quot;</span>),</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>, <span class="at">na.action =</span> na.fail, <span class="at">spChk =</span> <span class="cn">NULL</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">return_boot =</span> <span class="cn">FALSE</span>, <span class="at">adjust.n =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
-<p>译本在「置换推断」中说明，<code>x</code>、<code>listw</code>
-是前两个必填参数，第三个必填参数为置换次数
-<code>nsim</code>，其他共用选项参照
-<code>moran.test()</code>。上面的完整签名按 <a
-href="https://r-spatial.github.io/spdep/reference/moran.mc.html">spdep
-帮助页</a> 补齐。</p>
+<p><strong>调用格式</strong></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.mc</span>(x, listw, nsim, <span class="at">zero.policy =</span> <span class="fu">attr</span>(listw, <span class="st">&quot;zero.policy&quot;</span>),</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>, <span class="at">na.action =</span> na.fail, <span class="at">spChk =</span> <span class="cn">NULL</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">return_boot =</span> <span class="cn">FALSE</span>, <span class="at">adjust.n =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p><strong>参数说明</strong></p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -385,7 +900,8 @@ href="https://r-spatial.github.io/spdep/reference/moran.mc.html">spdep
 <p>第三种方式是<strong>置换检验</strong>：固定观测值集合，随机打乱地区顺序
 <span class="math inline">\(B\)</span> 次，得到 <span
 class="math inline">\(B\)</span> 个”假”的 Moran's I
-作为参考分布，用观测值在参考分布中的排名计算伪 p 值：</p>
+作为参考分布，按观测值在参考分布中的秩计算伪 p
+值。右尾检验没有并列秩时可写为：</p>
 <div class="math-block">
 <p><span class="math display">\[p=\frac{\#\{I_b \ge
 I_{obs}\}+1}{B+1}.\]</span></p>
@@ -406,10 +922,10 @@ I_{obs}\}+1}{B+1}.\]</span></p>
 </colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">原书调用顺序</th>
+<th style="text-align: left;">检验设置</th>
 <th style="text-align: left;">原假设</th>
 <th style="text-align: left;">备择假设</th>
-<th style="text-align: right;">译本 p 值</th>
+<th style="text-align: right;">p 值</th>
 </tr>
 </thead>
 <tbody>
@@ -441,24 +957,83 @@ style="text-align: left;">无空间自相关，按独立同分布正态模型计
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(moran.test)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 固定 CRIME 和权重，比较正态假设与随机化假设下的双侧检验</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME,</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>           colqueen,</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">randomisation =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>mornorINC <span class="ot">&lt;-</span> <span class="fu">moran.test</span>(INC,</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                        colqueen,</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                        <span class="at">randomisation =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                        <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(mornorINC)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(mornorINC)</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>mornorINC<span class="sc">$</span>statistic    <span class="co"># 提取统计量，区别于检验的 p 值</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME, colqueen, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME, colqueen)    <span class="co"># 留意默认备择方向与上面双侧检验的区别</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(moran.test)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 固定 CRIME 和权重，比较正态假设与随机化假设下的双侧检验</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>           colqueen,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">randomisation =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>mornorINC <span class="ot">&lt;-</span> <span class="fu">moran.test</span>(INC,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>                        colqueen,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>                        <span class="at">randomisation =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>                        <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(mornorINC)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(mornorINC)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>mornorINC<span class="sc">$</span>statistic    <span class="co"># 提取统计量，区别于检验的 p 值</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME, colqueen, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME, colqueen)    <span class="co"># 留意默认备择方向与上面双侧检验的区别</span></span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>    Moran I test under normality
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3818, p-value = 7.374e-08
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008860962
+
+    Moran I test under normality
+
+data:  INC
+weights: colqueen
+
+Moran I statistic standard deviate = 4.6495, p-value = 3.327e-06
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.416837942      -0.020833333       0.008860962
+
+[1] &quot;htest&quot;
+
+Moran I statistic standard deviate
+                          4.649514
+
+    Moran I test under randomisation
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3427, p-value = 9.157e-08
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008991121
+
+    Moran I test under randomisation
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3427, p-value = 4.578e-08
+alternative hypothesis: greater
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008991121</code></pre>
+</div>
+<p><strong>结果解读。</strong> 输出的 <code>standard deviate</code> 是
+<span class="math inline">\(Z\)</span>。下方的
+<code>Moran I statistic</code>、<code>Expectation</code> 和
+<code>Variance</code>
+分别是观察指数、零假设期望和零假设方差。<code>class(mornorINC)</code>
+返回 <code>htest</code>。</p>
 <p>固定 CRIME 与 <code>colqueen</code>，两种方差假设下观测 <span
 class="math inline">\(I\)</span> 约为 0.48577，期望为 <span
 class="math inline">\(-1/48\)</span>。正态转为随机化时，方差从 0.008861
@@ -470,65 +1045,145 @@ class="math inline">\(Z&gt;0\)</span>，右尾 p 值约为双侧的一半。</p>
 <h2 id="s3.6">3.4 Columbus 的置换检验与参考分布</h2>
 <p><span id="sec-3-6"></span></p>
 <h3 id="置换推断">3.4.1 置换推断</h3>
-<p>两次 99 次置换调用均检验同一组假设。<span
+<p>下面的两次调用各进行 99 次置换，检验同一组假设。<span
 class="math inline">\(H_0\)</span> 为 CRIME 在固定的 Queen
 权重下可交换；<span class="math inline">\(H_1\)</span>
 为存在正空间自相关。第二次调用先固定随机种子，观测 <span
 class="math inline">\(I\)</span>
 与权重保持相同，模拟值可随随机状态改变。99 次置换时右尾 p 值最小为
 0.01。</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>morpermCRIME <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(CRIME, colqueen, <span class="dv">99</span>)    <span class="co"># 固定地图，打乱观测值 99 次</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>morpermCRIME</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>morpermCRIME<span class="sc">$</span>res</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)    <span class="co"># 固定随机种子，便于复现排列结果</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>morpermCRIME <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(CRIME, colqueen, <span class="dv">99</span>)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>morpermCRIME<span class="sc">$</span>res</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>morpermCRIME <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(CRIME, colqueen, <span class="dv">99</span>)    <span class="co"># 固定地图，打乱观测值 99 次</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>morpermCRIME</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>morpermCRIME<span class="sc">$</span>res</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)    <span class="co"># 固定随机种子，便于复现排列结果</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>morpermCRIME <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(CRIME, colqueen, <span class="dv">99</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>morpermCRIME</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>morpermCRIME<span class="sc">$</span>res</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>    Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: colqueen
+number of simulations + 1: 100
+
+statistic = 0.48577, observed rank = 100, p-value = 0.01
+alternative hypothesis: greater
+
+    Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: colqueen
+number of simulations + 1: 100
+
+statistic = 0.48577, observed rank = 100, p-value = 0.01
+alternative hypothesis: greater</code></pre>
+<details>
+<summary>
+展开：两次运行的完整置换向量
+</summary>
+<pre class="text"><code>  [1] -0.0253189893 -0.1017842429 -0.1180440443 -0.0820291399 -0.0698693367  0.0762176657
+  [7]  0.0246317367 -0.1129752711  0.1135139280 -0.0334456130 -0.1649592586  0.0599248608
+ [13] -0.1299731753  0.0772365760 -0.1555068367 -0.1978170658  0.0853726545 -0.0259790427
+ [19] -0.0229556804 -0.0402980624 -0.0095257803 -0.0378452550  0.1359374736 -0.0474777697
+ [25] -0.0529148964 -0.0002329668  0.0486605110  0.1011012026 -0.1585278824 -0.0245194432
+ [31] -0.0860819221  0.0004317529 -0.0978866077 -0.0185627679  0.1095006713 -0.0553199379
+ [37] -0.0017902802  0.0717485657  0.0523726777 -0.2044061522 -0.1741115700  0.1780470137
+ [43]  0.1043068342 -0.1954805963 -0.1421650161 -0.0709037170  0.0239780320 -0.0077133439
+ [49] -0.1299073015 -0.0728905300 -0.1449329717  0.0391007916  0.0047522203  0.0090715265
+ [55]  0.0084116684  0.0908707544 -0.0258377163  0.1126568685  0.0691944000 -0.1321547678
+ [61] -0.0317684128  0.0567460739 -0.0498208226 -0.0470014917  0.0878406006 -0.1097321268
+ [67]  0.0920039854  0.0209276439 -0.0379535758 -0.0103528558 -0.0627570373 -0.1851474904
+ [73]  0.0928138202 -0.1294575119  0.0010299067  0.0467208856 -0.0822299054  0.0460246893
+ [79]  0.0718753237 -0.0636370975 -0.1201772661  0.1819751937 -0.1012513031 -0.1547533198
+ [85]  0.1026143044 -0.1250480544 -0.1156881368 -0.0923430202  0.0156789002 -0.0849285597
+ [91]  0.0999806506 -0.1104860584 -0.2262823672  0.0522959283  0.0418599951  0.1892881013
+ [97] -0.1640902194  0.0239762013  0.1492126982  0.4857709137
+
+  [1] -0.0717452277 -0.1505879796 -0.0411220065  0.0939157746 -0.0472290742  0.0056030008
+  [7] -0.1414247345 -0.0358218958 -0.0932567333 -0.0288630478  0.1840888269  0.0345757007
+ [13] -0.0740799759 -0.1203253777  0.0493340661  0.0299115369 -0.0325175052  0.0164843283
+ [19]  0.0346001532 -0.0758547785 -0.1113828181  0.2396208924  0.2027143681 -0.0434335836
+ [25] -0.0298571151 -0.1481730942 -0.1171749598  0.1647395498  0.0493935265 -0.1493050531
+ [31]  0.0209839476  0.1839561635  0.0687869969 -0.1181003684  0.1003508771  0.0544035507
+ [37] -0.1361416314 -0.0601028099  0.0714610313  0.0685785598  0.0248305402 -0.0485657281
+ [43] -0.0639473521  0.0278842926  0.0169638666 -0.1747039310 -0.0414164067 -0.0203909203
+ [49] -0.0061731973 -0.2323921394  0.2186682974  0.0169980449 -0.1057810304 -0.0112676643
+ [55]  0.0329315030 -0.1196243681 -0.1129701012  0.1487626499 -0.1056593934  0.0972189716
+ [61] -0.1096443666  0.0399868410 -0.0809393447 -0.2292815278 -0.0353180163  0.1104244656
+ [67] -0.0481575143  0.0295656242  0.0196768210  0.0098295665  0.0689670623 -0.0724584573
+ [73] -0.0583747383  0.0536609618 -0.1941003265 -0.0841426313  0.0584095144 -0.1139196493
+ [79] -0.1543525243  0.0823874445  0.1701450548 -0.0139694906  0.0517299521 -0.1496394157
+ [85]  0.0592141822 -0.0005550905 -0.1393365108 -0.0132818543 -0.0119246557  0.1025302088
+ [91]  0.0059546171 -0.0145847632 -0.1034070799 -0.0439081399 -0.0031741985  0.0736375159
+ [97] -0.0849897137  0.0515777787  0.0985227305  0.4857709137</code></pre>
+</details>
+</div>
+<p><strong>结果解读。</strong> 两次运行的观测 <span
+class="math inline">\(I\)</span> 都约为 0.48577，且大于本次各自的 99
+个模拟值，所以秩均为 100，右尾 p 值均为 0.01。两个 <code>res</code>
+向量的前 99 项来自不同随机序列，末项是同一个观测值。</p>
 <h3 id="绘制推断分布">3.4.2 绘制推断分布</h3>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>morp <span class="ot">&lt;-</span> morpermCRIME<span class="sc">$</span>res[<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(morpermCRIME<span class="sc">$</span>res) <span class="sc">-</span> <span class="dv">1</span>]    <span class="co"># 取前 99 个模拟值，末项是观测值</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>zz <span class="ot">&lt;-</span> <span class="fu">density</span>(morp)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 原书使用 plot.density，部分 R 版本不能直接调用此方法。</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>plot.density <span class="ot">&lt;-</span> <span class="fu">getS3method</span>(<span class="st">&quot;plot&quot;</span>, <span class="st">&quot;density&quot;</span>)</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot.density</span>(</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  zz,</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">&quot;Moran&#39;s I Permutation Test&quot;</span>,</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">&quot;Reference Distribution&quot;</span>,</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.3</span>, <span class="fl">0.7</span>),</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">6</span>),</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">lwd =</span> <span class="dv">2</span>,</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">col =</span> <span class="dv">2</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 直方图显示零假设下的参考分布，竖线标出实际统计量</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(morp, <span class="at">freq =</span> F, <span class="at">add =</span> T)</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> morpermCRIME<span class="sc">$</span>statistic,<span class="at">lwd =</span> <span class="dv">2</span>,<span class="at">col =</span> <span class="dv">4</span>)</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(columbus)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>morp <span class="ot">&lt;-</span> morpermCRIME<span class="sc">$</span>res[<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(morpermCRIME<span class="sc">$</span>res) <span class="sc">-</span> <span class="dv">1</span>]    <span class="co"># 取前 99 个模拟值，末项是观测值</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>zz <span class="ot">&lt;-</span> <span class="fu">density</span>(morp)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 取出 density 对象对应的绘图方法。</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>plot.density <span class="ot">&lt;-</span> <span class="fu">getS3method</span>(<span class="st">&quot;plot&quot;</span>, <span class="st">&quot;density&quot;</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot.density</span>(</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  zz,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">&quot;Moran&#39;s I Permutation Test&quot;</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">&quot;Reference Distribution&quot;</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.3</span>, <span class="fl">0.7</span>),</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">6</span>),</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">col =</span> <span class="dv">2</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 直方图显示零假设下的参考分布，竖线标出实际统计量</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(morp, <span class="at">freq =</span> F, <span class="at">add =</span> T)</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> morpermCRIME<span class="sc">$</span>statistic,<span class="at">lwd =</span> <span class="dv">2</span>,<span class="at">col =</span> <span class="dv">4</span>)</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(columbus)</span></code></pre></div>
 <figure>
-<img src="fig/ch3-book/fig_3.1.jpg"
-alt="译本图 3.1。置换生成的参考分布与观测 Moran 指数。" />
-<figcaption>图 3.1 译本图 3.1。置换生成的参考分布与观测 Moran
-指数。</figcaption>
+<img src="fig/ch3-results/ch3-original-6-1.svg" loading="lazy"
+alt="Columbus CRIME 的置换参考分布与观测指数" />
+<figcaption>图 3.1 Columbus CRIME 的置换参考分布与观测指数</figcaption>
 </figure>
+<p><strong>结果解读。</strong> 直方图和密度线来自 99
+个模拟值，右侧竖线是观测 <span
+class="math inline">\(I\)</span>。观察值远离大部分模拟值，与右尾检验的结果一致。</p>
 <p><span id="在同一组置换下比较单侧与双侧"></span></p>
 <h3 id="同一批置换的右尾与双侧比较">3.4.3
 同一批置换的右尾与双侧比较</h3>
 <p>若改为双侧，原假设、观测 <span
-class="math inline">\(I\)</span>、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。可在运行原书的
-<code>detach(columbus)</code> 之前用下列补充代码核对。</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>right_tail <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(CRIME, colqueen, <span class="at">nsim =</span> <span class="dv">99</span>, <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>two_sided <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(CRIME, colqueen, <span class="at">nsim =</span> <span class="dv">99</span>, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(right_tail<span class="sc">$</span>res, two_sided<span class="sc">$</span>res))</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">right_tail =</span> right_tail<span class="sc">$</span>p.value, <span class="at">two_sided =</span> two_sided<span class="sc">$</span>p.value)</span></code></pre></div>
+class="math inline">\(I\)</span>、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。此处从
+Columbus 数据框直接取 CRIME，延续同一权重。</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>right_tail <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(columbus<span class="sc">$</span>CRIME, colqueen, <span class="at">nsim =</span> <span class="dv">99</span>, <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>two_sided <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(columbus<span class="sc">$</span>CRIME, colqueen, <span class="at">nsim =</span> <span class="dv">99</span>, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(right_tail<span class="sc">$</span>res, two_sided<span class="sc">$</span>res))</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">right_tail =</span> right_tail<span class="sc">$</span>p.value, <span class="at">two_sided =</span> two_sided<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>right_tail  two_sided
+      0.01       0.00</code></pre>
+</div>
+<p><strong>结果解读。</strong> 相同随机种子得到同一批模拟值。右尾输出为
+0.01，双侧输出为 0.00。这里的 0 是 spdep 1.4-3
+双侧秩公式在观测值位于极端秩时的返回值，不能解释为零假设成立的概率为零。报告时应说明置换次数与该版本的取尾规则。</p>
 <h2 id="s3.7">3.5 POLICE 数据的空间自相关</h2>
 <p><span id="sec-3-7"></span></p>
 <table>
@@ -539,7 +1194,7 @@ class="math inline">\(I\)</span>、权重和置换样本可以保持相同，备
 </colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">原书算例</th>
+<th style="text-align: left;">检验设置</th>
 <th style="text-align: left;">原假设</th>
 <th style="text-align: left;">备择假设</th>
 </tr>
@@ -563,213 +1218,540 @@ class="math inline">\(I\)</span>、权重和置换样本可以保持相同，备
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 切换到 police 后，先确认权重也已切换</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME,</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>           polrook,</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">randomisation =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME, polrook, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 译本原文为 moran.test，第三个参数并不表示置换次数。</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.mc</span>(CRIME, polrook, <span class="at">nsim =</span> <span class="dv">999</span>, <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>)</span></code></pre></div>
-<p>译本前两个调用的 p 值分别为 0.05604 和
-0.0142。固定变量与权重时，方差假设改变了 <span
-class="math inline">\(Z\)</span> 和 p 值，观测 <span
-class="math inline">\(I\)</span> 仍约为
-0.12167。第三个调用使用置换秩，且备择改为右尾；比较 p
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 切换到 police 后，先确认权重也已切换</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>           polrook,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">randomisation =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.test</span>(CRIME, polrook, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 固定随机种子，便于复现 999 次置换的结果。</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.mc</span>(CRIME, polrook, <span class="at">nsim =</span> <span class="dv">999</span>, <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>)</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>    Moran I test under normality
+
+data:  CRIME
+weights: polrook
+
+Moran I statistic standard deviate = 1.9108, p-value = 0.05604
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.121668149      -0.012345679       0.004919118
+
+    Moran I test under randomisation
+
+data:  CRIME
+weights: polrook
+
+Moran I statistic standard deviate = 2.4522, p-value = 0.0142
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.121668149      -0.012345679       0.002986579
+
+    Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: polrook
+number of simulations + 1: 1000
+
+statistic = 0.12167, observed rank = 988, p-value = 0.013
+alternative hypothesis: greater</code></pre>
+</div>
+<p><strong>结果解读。</strong> 在 5% 水平下，正态双侧的 p 值 0.05604
+略高于阈值，随机化双侧的 0.0142 低于阈值。固定种子后的置换右尾 p 值为
+0.013，观测秩为 988。三种设置的观测 <span
+class="math inline">\(I\)</span> 均约为 0.12167。</p>
+<p>固定变量与权重时，正态与随机化方差的不同会改变 <span
+class="math inline">\(Z\)</span> 和 p
+值。第三个调用使用置换秩，且备择改为右尾；比较 p
 值时这两项变化都要考虑。</p>
 <details id="s3.7.1">
 <summary>
 补充阅读：POLICE 的 5 近邻权重
 </summary>
-<p>前一版项目的拓展示例使用 POLICE Shapefile。将县界投影到
+<p>五近邻示例使用 POLICE Shapefile。将县界投影到
 EPSG:5070，再以质心计算五近邻，82 个县各选 5 个邻居，共 410
 条有方向的链接。近邻关系可能不对称。切换 Rook 与 5
 近邻会改变观测统计量和置换参考分布。</p>
 </details>
 <h2 id="s3.8">3.6 空间滞后变量</h2>
 <p><span id="sec-3-8"></span></p>
-<p>空间滞后是按权重求和。对行标准化的权重，它是邻居取值的加权平均。原书先将
+<p>空间滞后是按权重求和。对行标准化的权重，它是邻居取值的加权平均。先将
 Columbus
 的三列变量组成矩阵，逐项查看权重对象，并手算第一个地区核对结果。</p>
 <h3 id="columbus-的空间滞后">3.6.1 Columbus 的空间滞后</h3>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(police)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(columbus)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>xx <span class="ot">&lt;-</span> <span class="fu">cbind</span>(CRIME, INC, HOVAL)    <span class="co"># 将多个变量按列拼接，保持地区顺序</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>xx</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>wxx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(colqueen, xx)    <span class="co"># 每一列分别计算邻居加权平均</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>wxx</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="fu">attributes</span>(colqueen)</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>colqueen<span class="sc">$</span>neighbours[<span class="dv">1</span>]</span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>colqueen<span class="sc">$</span>weights[<span class="dv">1</span>]</span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>(xx[<span class="dv">2</span>, ] <span class="sc">+</span> xx[<span class="dv">3</span>, ]) <span class="sc">/</span> <span class="dv">2</span>    <span class="co"># 手算第一行，与 wxx 的第一行核对</span></span>
-<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(xx)</span>
-<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(wxx)</span>
-<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(columbus)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(police)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(columbus)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>xx <span class="ot">&lt;-</span> <span class="fu">cbind</span>(CRIME, INC, HOVAL)    <span class="co"># 将多个变量按列拼接，保持地区顺序</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>xx</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>wxx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(colqueen, xx)    <span class="co"># 每一列分别计算邻居加权平均</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>wxx</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="fu">attributes</span>(colqueen)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>colqueen<span class="sc">$</span>neighbours[<span class="dv">1</span>]</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>colqueen<span class="sc">$</span>weights[<span class="dv">1</span>]</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>(xx[<span class="dv">2</span>, ] <span class="sc">+</span> xx[<span class="dv">3</span>, ]) <span class="sc">/</span> <span class="dv">2</span>    <span class="co"># 手算第一行，与 wxx 的第一行核对</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(xx)</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(wxx)</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(columbus)</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>   CRIME      INC    HOVAL
+24.71427 18.59400 35.45850
+
+     CRIME              INC             HOVAL
+ Min.   : 0.1783   Min.   : 4.477   Min.   :17.90
+ 1st Qu.:20.0485   1st Qu.: 9.963   1st Qu.:25.70
+ Median :34.0008   Median :13.380   Median :33.50
+ Mean   :35.1288   Mean   :14.375   Mean   :38.44
+ 3rd Qu.:48.5855   3rd Qu.:18.324   3rd Qu.:43.30
+ Max.   :68.8920   Max.   :31.070   Max.   :96.40
+
+       V1              V2               V3
+ Min.   :13.85   Min.   : 8.539   Min.   :23.41
+ 1st Qu.:24.71   1st Qu.:10.957   1st Qu.:30.82
+ Median :35.90   Median :14.303   Median :36.38
+ Mean   :34.88   Mean   :14.742   Mean   :38.73
+ 3rd Qu.:45.39   3rd Qu.:17.161   3rd Qu.:45.36
+ Max.   :54.91   Max.   :26.066   Max.   :75.13</code></pre>
+<details>
+<summary>
+展开：两组完整矩阵、属性、手算和描述统计
+</summary>
+<pre class="text"><code>          CRIME    INC  HOVAL
+ [1,] 15.725980 19.531 80.467
+ [2,] 18.801754 21.232 44.567
+ [3,] 30.626781 15.956 26.350
+ [4,] 32.387760  4.477 33.200
+ [5,] 50.731510 11.252 23.225
+ [6,] 26.066658 16.029 28.750
+ [7,]  0.178269  8.438 75.000
+ [8,] 38.425858 11.337 37.125
+ [9,] 30.515917 17.586 52.600
+[10,] 34.000835 13.598 96.400
+[11,] 62.275448  7.467 19.700
+[12,] 56.705669 10.048 19.900
+[13,] 46.716129  9.549 41.700
+[14,] 57.066132  9.963 42.900
+[15,] 48.585487  9.873 18.000
+[16,] 54.838711  7.625 18.800
+[17,] 36.868774  9.798 41.750
+[18,] 43.962486 13.185 60.000
+[19,] 54.521965 11.618 30.600
+[20,]  0.223797 31.070 81.267
+[21,] 40.074074 10.655 19.975
+[22,] 33.705048 11.709 30.450
+[23,] 20.048504 21.155 47.733
+[24,] 38.297871 14.236 53.200
+[25,] 61.299175  8.461 17.900
+[26,] 40.969742  8.085 20.300
+[27,] 52.794430 10.822 34.100
+[28,] 56.919785  7.856 22.850
+[29,] 60.750446  8.681 32.500
+[30,] 68.892044 13.906 22.500
+[31,] 17.677214 16.940 31.800
+[32,] 19.145592 18.942 40.300
+[33,] 41.968163  9.918 23.600
+[34,] 23.974028 14.948 28.450
+[35,] 39.175053 12.814 27.000
+[36,] 14.305556 18.739 36.300
+[37,] 42.445076 17.017 43.300
+[38,] 53.710938 11.107 22.700
+[39,] 19.100863 18.477 39.600
+[40,] 16.241299 29.833 61.950
+[41,] 18.905146 22.207 42.100
+[42,] 16.491890 25.873 44.333
+[43,] 36.663612 13.380 25.700
+[44,] 25.962263 16.961 33.500
+[45,] 29.028488 14.135 27.733
+[46,] 16.530533 18.324 76.100
+[47,] 27.822861 18.950 42.500
+[48,] 26.645266 11.813 26.800
+[49,] 22.541491 18.796 35.800
+
+          [,1]      [,2]     [,3]
+ [1,] 24.71427 18.594000 35.45850
+ [2,] 26.24684 13.321333 46.67233
+ [3,] 29.41175 14.123000 45.36475
+ [4,] 34.64648 14.944250 32.81675
+ [5,] 38.41199 11.817857 30.81786
+ [6,] 40.62371 14.419000 37.91250
+ [7,] 49.72845 10.224250 35.40625
+ [8,] 41.49913  8.538500 35.45417
+ [9,] 36.94778 13.759625 39.53650
+[10,] 25.32838 17.540750 51.51675
+[11,] 49.85745 10.027000 23.41000
+[12,] 43.25009  9.063167 39.20417
+[13,] 38.09398  9.946500 43.73125
+[14,] 42.82054 10.077167 41.00000
+[15,] 50.10508 10.079333 25.42083
+[16,] 52.59890 10.461857 33.08571
+[17,] 18.09105 21.941000 75.13333
+[18,] 51.18117 10.860500 36.37500
+[19,] 46.44216 12.461333 52.03333
+[20,] 32.44636 15.617500 45.58830
+[21,] 43.72131 14.363333 34.71667
+[22,] 35.90408 14.836167 51.25283
+[23,] 18.74605 19.936666 54.43900
+[24,] 54.90556 10.590143 28.89643
+[25,] 47.26828 10.563143 31.17857
+[26,] 48.62931 10.694333 29.05000
+[27,] 33.20420 15.138250 39.54175
+[28,] 47.42423 10.957111 27.98333
+[29,] 51.79066 11.524000 28.96429
+[30,] 45.39187 12.647250 37.24375
+[31,] 19.13979 16.843500 32.37500
+[32,] 13.85469 26.066250 58.26250
+[33,] 37.27827 15.640500 41.30425
+[34,] 22.13718 18.051750 33.10200
+[35,] 33.09855 17.160714 38.79529
+[36,] 18.75491 18.912400 44.05660
+[37,] 50.99422 11.510833 25.66383
+[38,] 43.65271 12.784833 30.80833
+[39,] 15.41804 18.531500 56.20000
+[40,] 21.05449 20.796600 46.63340
+[41,] 21.06992 22.575000 48.25000
+[42,] 19.13979 16.843500 32.37500
+[43,] 36.16118 13.974500 30.17217
+[44,] 35.74727 13.582000 27.60000
+[45,] 32.07386 15.251500 32.90000
+[46,] 16.70321 18.607999 37.95000
+[47,] 17.57322 26.020001 52.02500
+[48,] 28.54896 15.818000 30.68325
+[49,] 27.21201 14.303000 29.34433
+
+$names
+[1] &quot;style&quot;      &quot;neighbours&quot; &quot;weights&quot;
+
+$class
+[1] &quot;listw&quot; &quot;nb&quot;
+
+$region.id
+ [1] 1005 1001 1006 1002 1007 1008 1004 1003 1018 1010 1038 1037 1039 1040 1009 1036 1011 1042 1041
+[20] 1017 1043 1019 1012 1035 1032 1020 1021 1031 1033 1034 1045 1013 1022 1044 1023 1046 1030 1024
+[39] 1047 1016 1014 1049 1029 1025 1028 1048 1015 1027 1026
+
+$call
+nb2listw(neighbours = col.gal.nb)
+
+$zero.policy
+[1] FALSE
+
+[[1]]
+[1] 2 3
+
+[[1]]
+[1] 0.5 0.5</code></pre>
+</details>
+</div>
+<p><strong>结果解读。</strong> 第 1 地区的邻居为第 2、3 行，权重各
+0.5。手算 CRIME 滞后得到 24.71427，与滞后矩阵第一行一致。CRIME
+的原始范围约为 0.18–68.89，邻域平均后的范围约为 13.85–54.91。</p>
 <h3 id="police-的空间滞后">3.6.2 POLICE 的空间滞后</h3>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 比较原变量和邻域均值的极差，观察平滑效果</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>policex <span class="ot">&lt;-</span> <span class="fu">cbind</span>(CRIME, POLICE, INC)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>wpolicex <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(polrook, policex)</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(policex)</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(wpolicex)</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(police)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 比较原变量和邻域均值的极差，观察平滑效果</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>policex <span class="ot">&lt;-</span> <span class="fu">cbind</span>(CRIME, POLICE, INC)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>wpolicex <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(polrook, policex)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(policex)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(wpolicex)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(police)</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>     CRIME            POLICE             INC
+ Min.   :   5.0   Min.   :   49.0   Min.   : 4836
+ 1st Qu.:  76.5   1st Qu.:  291.5   1st Qu.: 6520
+ Median : 141.5   Median :  432.5   Median : 7008
+ Mean   : 194.5   Mean   :  927.8   Mean   : 7198
+ 3rd Qu.: 298.0   3rd Qu.:  955.8   3rd Qu.: 7612
+ Max.   :1739.0   Max.   :10971.0   Max.   :10506
+
+       V1              V2               V3
+ Min.   : 38.5   Min.   : 225.0   Min.   :6109
+ 1st Qu.:125.4   1st Qu.: 469.0   1st Qu.:6847
+ Median :163.0   Median : 690.5   Median :7092
+ Mean   :191.8   Mean   : 931.5   Mean   :7191
+ 3rd Qu.:224.6   3rd Qu.: 991.1   3rd Qu.:7449
+ Max.   :732.7   Max.   :3434.0   Max.   :8608</code></pre>
+</div>
+<p><strong>结果解读。</strong> 滞后矩阵的 V1、V2、V3 依次对应
+CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最小值从
+49 升为 225，显示邻域平均后的范围收缩。</p>
 <p>分别比较 <code>summary()</code>
 中原变量和滞后变量的极差，观察邻域平均后的分布。</p>
 <h2 id="s3.9">3.7 Moran 散点图</h2>
 <p><span id="sec-3-9"></span><span id="斜率与四个象限"></span></p>
 <h3 id="columbus-的-moran-散点图">3.7.1 Columbus 的 Moran 散点图</h3>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(columbus)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.2.jpg&quot;)</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 横轴为本地值，纵轴为空间滞后</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(CRIME, colqueen)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co"># moran.plot() 函数虽然主要用来画图，但返回值是一个影响度量矩阵</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="do">## 默认 quiet=FALSE 时还会打印有影响观测的 ID 表；quiet=TRUE 只抑制打印，不改变返回值</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co"># inf &lt;- moran.plot(CRIME, colqueen, quiet = TRUE)</span></span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(columbus)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.2.jpg&quot;)</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 横轴为本地值，纵轴为空间滞后</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>influence <span class="ot">&lt;-</span> <span class="fu">moran.plot</span>(CRIME, colqueen, <span class="at">return_df =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>influence[influence<span class="sc">$</span>is_inf, <span class="fu">c</span>(<span class="st">&quot;labels&quot;</span>, <span class="st">&quot;x&quot;</span>, <span class="st">&quot;wx&quot;</span>)]</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="co"># moran.plot() 函数虽然主要用来画图，但返回值是一个影响度量矩阵</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="do">## 默认 quiet=FALSE 时还会打印有影响观测的 ID 表；quiet=TRUE 只抑制打印，不改变返回值</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a><span class="co"># inf &lt;- moran.plot(CRIME, colqueen, quiet = TRUE)</span></span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>   labels         x       wx
+7    1004  0.178269 49.72845
+30   1034 68.892044 45.39187</code></pre>
+</div>
 <figure>
-<img src="fig/ch3-book/fig_3.2.jpg"
-alt="译本图 3.2。Columbus CRIME 的 Moran 散点图。" />
-<figcaption>图 3.2 译本图 3.2。Columbus CRIME 的 Moran
-散点图。</figcaption>
+<img src="fig/ch3-results/ch3-original-10-1.svg" loading="lazy"
+alt="Columbus CRIME 的 Moran 散点图" />
+<figcaption>图 3.2 Columbus CRIME 的 Moran 散点图</figcaption>
 </figure>
+<p><strong>结果解读。</strong> 横轴是本地 CRIME，纵轴为邻居 CRIME
+的加权平均。控制台列出的地区是影响度诊断标记点，可回到图中检查其位置。</p>
 <h3 id="标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</h3>
-<p>原书先逐步画出图，再封装为
+<p>先逐步画出图，再封装为
 <code>moran.plot2()</code>。横轴是标准化的本地值，纵轴是标准化变量的空间滞后。行标准化且没有孤岛时，拟合斜率等于全局
 Moran 指数。</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> CRIME</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>zx <span class="ot">&lt;-</span> (x <span class="sc">-</span> <span class="fu">mean</span>(x)) <span class="sc">/</span> <span class="fu">sd</span>(x)    <span class="co"># 去均值并除以样本标准差</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(zx)</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">var</span>(zx)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>wfile <span class="ot">&lt;-</span> colqueen</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>wzx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(wfile, zx)    <span class="co"># 对已标准化的变量求空间滞后</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>morlm <span class="ot">&lt;-</span> <span class="fu">lm</span>(wzx <span class="sc">~</span> zx)          <span class="co"># 无孤岛且行标准化时，斜率等于 Moran 指数</span></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(morlm)</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>aa <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficient[<span class="dv">1</span>]</span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>mori <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficient[<span class="dv">2</span>]</span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>aa</span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>mori</span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.3.jpg&quot;)</span></span>
-<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">pty =</span> <span class="st">&quot;s&quot;</span>)                                                 <span class="co"># 让绘图区域是正方形，Moran 散点图常用</span></span>
-<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(zx, wzx, <span class="at">xlab =</span> <span class="st">&quot;CRIME&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Spatial Lag of CRIME&quot;</span>)</span>
-<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(aa, mori)</span>
-<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)                                         <span class="co"># 画水平零线，虚线</span></span>
-<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)                                         <span class="co"># 画垂直零线，虚线</span></span>
-<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="fu">paste</span>(<span class="st">&quot;Moran Scatterplot I=&quot;</span>, <span class="fu">format</span>(<span class="fu">round</span>(mori, <span class="dv">4</span>))))   <span class="co"># 标题里显示 Moran’s I，保留 4 位小数</span></span>
-<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 封装作图步骤，函数内部应使用传入的数据重新算滞后</span></span>
-<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span>
-<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 封装成 moran.plot2() 函数</span></span>
-<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>moran.plot2 <span class="ot">&lt;-</span> <span class="cf">function</span>(x, wfile){</span>
-<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>  xname <span class="ot">&lt;-</span> <span class="fu">deparse</span>(<span class="fu">substitute</span>(x))                              <span class="co"># 获取传入变量的名字字符串</span></span>
-<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>  zx <span class="ot">&lt;-</span> (x <span class="sc">-</span> <span class="fu">mean</span>(x)) <span class="sc">/</span> <span class="fu">sd</span>(x)</span>
-<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>  wzx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(wfile, zx)</span>
-<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>  morlm <span class="ot">&lt;-</span> <span class="fu">lm</span>(wzx <span class="sc">~</span> zx)</span>
-<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>  aa <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficients[<span class="dv">1</span>]                                  <span class="co"># 截距</span></span>
-<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>  mori <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficient[<span class="dv">2</span>]                                 <span class="co"># 斜率/Moran’s I</span></span>
-<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">par</span>(<span class="at">pty =</span> <span class="st">&quot;s&quot;</span>)</span>
-<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(zx,wzx,<span class="at">xlab =</span> xname,<span class="at">ylab =</span> <span class="fu">paste</span>(<span class="st">&quot;Spatial Lag of &quot;</span>, xname))</span>
-<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(aa, mori, <span class="at">col =</span> <span class="dv">2</span>)</span>
-<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="dv">4</span>)                              <span class="co"># 红色回归线</span></span>
-<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="dv">4</span>)                              <span class="co"># 蓝色虚线零线</span></span>
-<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">title</span>(<span class="fu">paste</span>(<span class="st">&quot;Moran Scatterplot I=&quot;</span>, <span class="fu">format</span>(<span class="fu">round</span>(mori, <span class="dv">4</span>))))</span>
-<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;./moran.plot2.R&quot;</span>)</span>
-<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.4.jpg&quot;)</span></span>
-<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(CRIME,colqueen)</span>
-<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> CRIME</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>zx <span class="ot">&lt;-</span> (x <span class="sc">-</span> <span class="fu">mean</span>(x)) <span class="sc">/</span> <span class="fu">sd</span>(x)    <span class="co"># 去均值并除以样本标准差</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(zx)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">var</span>(zx)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>wfile <span class="ot">&lt;-</span> colqueen</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>wzx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(wfile, zx)    <span class="co"># 对已标准化的变量求空间滞后</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>morlm <span class="ot">&lt;-</span> <span class="fu">lm</span>(wzx <span class="sc">~</span> zx)          <span class="co"># 无孤岛且行标准化时，斜率等于 Moran 指数</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(morlm)</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>aa <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficient[<span class="dv">1</span>]</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>mori <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficient[<span class="dv">2</span>]</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>aa</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>mori</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.3.jpg&quot;)</span></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">pty =</span> <span class="st">&quot;s&quot;</span>)                                                 <span class="co"># 让绘图区域是正方形，Moran 散点图常用</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(zx, wzx, <span class="at">xlab =</span> <span class="st">&quot;CRIME&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Spatial Lag of CRIME&quot;</span>)</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(aa, mori)</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)                                         <span class="co"># 画水平零线，虚线</span></span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)                                         <span class="co"># 画垂直零线，虚线</span></span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="fu">paste</span>(<span class="st">&quot;Moran Scatterplot I=&quot;</span>, <span class="fu">format</span>(<span class="fu">round</span>(mori, <span class="dv">4</span>))))   <span class="co"># 标题里显示 Moran’s I，保留 4 位小数</span></span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 封装作图步骤，函数内部应使用传入的数据重新算滞后</span></span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 封装成 moran.plot2() 函数</span></span>
+<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a>moran.plot2 <span class="ot">&lt;-</span> <span class="cf">function</span>(x, wfile){</span>
+<span id="cb29-31"><a href="#cb29-31" aria-hidden="true" tabindex="-1"></a>  xname <span class="ot">&lt;-</span> <span class="fu">deparse</span>(<span class="fu">substitute</span>(x))                              <span class="co"># 获取传入变量的名字字符串</span></span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a>  zx <span class="ot">&lt;-</span> (x <span class="sc">-</span> <span class="fu">mean</span>(x)) <span class="sc">/</span> <span class="fu">sd</span>(x)</span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a>  wzx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(wfile, zx)</span>
+<span id="cb29-34"><a href="#cb29-34" aria-hidden="true" tabindex="-1"></a>  morlm <span class="ot">&lt;-</span> <span class="fu">lm</span>(wzx <span class="sc">~</span> zx)</span>
+<span id="cb29-35"><a href="#cb29-35" aria-hidden="true" tabindex="-1"></a>  aa <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficients[<span class="dv">1</span>]                                  <span class="co"># 截距</span></span>
+<span id="cb29-36"><a href="#cb29-36" aria-hidden="true" tabindex="-1"></a>  mori <span class="ot">&lt;-</span> morlm<span class="sc">$</span>coefficient[<span class="dv">2</span>]                                 <span class="co"># 斜率/Moran’s I</span></span>
+<span id="cb29-37"><a href="#cb29-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">par</span>(<span class="at">pty =</span> <span class="st">&quot;s&quot;</span>)</span>
+<span id="cb29-38"><a href="#cb29-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(zx,wzx,<span class="at">xlab =</span> xname,<span class="at">ylab =</span> <span class="fu">paste</span>(<span class="st">&quot;Spatial Lag of &quot;</span>, xname))</span>
+<span id="cb29-39"><a href="#cb29-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(aa, mori, <span class="at">col =</span> <span class="dv">2</span>)</span>
+<span id="cb29-40"><a href="#cb29-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="dv">4</span>)                              <span class="co"># 红色回归线</span></span>
+<span id="cb29-41"><a href="#cb29-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="dv">4</span>)                              <span class="co"># 蓝色虚线零线</span></span>
+<span id="cb29-42"><a href="#cb29-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">title</span>(<span class="fu">paste</span>(<span class="st">&quot;Moran Scatterplot I=&quot;</span>, <span class="fu">format</span>(<span class="fu">round</span>(mori, <span class="dv">4</span>))))</span>
+<span id="cb29-43"><a href="#cb29-43" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-44"><a href="#cb29-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-45"><a href="#cb29-45" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;./moran.plot2.R&quot;</span>)</span>
+<span id="cb29-46"><a href="#cb29-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-47"><a href="#cb29-47" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.4.jpg&quot;)</span></span>
+<span id="cb29-48"><a href="#cb29-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-49"><a href="#cb29-49" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(CRIME,colqueen)</span>
+<span id="cb29-50"><a href="#cb29-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-51"><a href="#cb29-51" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>[1] -1.99387e-16
+
+[1] 1
+
+Call:
+lm(formula = wzx ~ zx)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-1.05382 -0.35426 -0.04416  0.26691  1.90221
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept) -0.01496    0.07765  -0.193    0.848
+zx           0.48577    0.07846   6.192 1.38e-07 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Residual standard error: 0.5436 on 47 degrees of freedom
+Multiple R-squared:  0.4492,    Adjusted R-squared:  0.4375
+F-statistic: 38.34 on 1 and 47 DF,  p-value: 1.379e-07
+
+(Intercept)
+-0.01496451
+
+       zx
+0.4857709</code></pre>
+</div>
 <figure>
-<img src="fig/ch3-book/fig_3.3.jpg"
-alt="译本图 3.3。按原书作图步骤绘制的标准化散点图。" />
-<figcaption>图 3.3 译本图
-3.3。按原书作图步骤绘制的标准化散点图。</figcaption>
+<img src="fig/ch3-results/ch3-original-11-1.svg" loading="lazy"
+alt="按回归系数绘制的标准化 Columbus CRIME 散点图" />
+<figcaption>图 3.3 按回归系数绘制的标准化 Columbus CRIME
+散点图</figcaption>
 </figure>
 <figure>
-<img src="fig/ch3-book/fig_3.4.jpg"
-alt="译本图 3.4。用 moran.plot2 绘制的标准化散点图。" />
-<figcaption>图 3.4 译本图 3.4。用 moran.plot2
-绘制的标准化散点图。</figcaption>
+<img src="fig/ch3-results/ch3-original-11-2.svg" loading="lazy"
+alt="用 moran.plot2 绘制的标准化 Columbus CRIME 散点图" />
+<figcaption>图 3.4 用 moran.plot2 绘制的标准化 Columbus CRIME
+散点图</figcaption>
 </figure>
+<p><strong>结果解读。</strong> 标准化后的 CRIME 均值在舍入误差内等于
+0，样本方差为 1。拟合斜率 0.4857709 与 3.3 的观测 <span
+class="math inline">\(I\)</span> 一致。回归摘要的 p
+值来自普通最小二乘模型，空间自相关推断使用此前的 Moran 检验。</p>
 <h3 id="police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</h3>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;./moran.plot2.R&quot;</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(columbus)</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.5.jpg&quot;)</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 用 polrook 权重和 INC 变量画标准化 Moran 散点图</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polrook)</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 与 spdep 的 moran.plot 比较</span></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 原始变量版</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(INC, polrook)</span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 标准化变量版，便于和 moran.plot2 同尺度比较</span></span>
-<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>zx <span class="ot">&lt;-</span> (INC <span class="sc">-</span> <span class="fu">mean</span>(INC)) <span class="sc">/</span> <span class="fu">sd</span>(INC)</span>
-<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(zx, polrook)</span>
-<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 并排比较</span></span>
-<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polrook)</span>
-<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(zx, polrook)</span>
-<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 尝试其他变量</span></span>
-<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(POLICE, polrook)</span>
-<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(POLICE, polrook)</span>
-<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a><span class="co"># 尝试其他空间权重</span></span>
-<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a><span class="do">## 二元权重</span></span>
-<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>polB <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;B&quot;</span>)</span>
-<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a><span class="do">## 行标准化（polrook 默认也是 W）</span></span>
-<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>polW <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
-<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a><span class="do">## 其他样式，如 &quot;C&quot;、&quot;U&quot;</span></span>
-<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>polC <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;C&quot;</span>)</span>
-<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>polU <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;U&quot;</span>)</span>
-<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polB)</span>
-<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polU)</span>
-<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(CRIME, polB)</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;./moran.plot2.R&quot;</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">detach</span>(columbus)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co"># jpeg(file=&quot;../fig/fig_3.5.jpg&quot;)</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 用 polrook 权重和 INC 变量画标准化 Moran 散点图</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polrook)</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="co"># dev.off()</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 与 spdep 的 moran.plot 比较</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 原始变量版</span></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(INC, polrook)</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 标准化变量版，便于和 moran.plot2 同尺度比较</span></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>zx <span class="ot">&lt;-</span> (INC <span class="sc">-</span> <span class="fu">mean</span>(INC)) <span class="sc">/</span> <span class="fu">sd</span>(INC)</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(zx, polrook)</span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 并排比较</span></span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polrook)</span>
+<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(zx, polrook)</span>
+<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 尝试其他变量</span></span>
+<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(POLICE, polrook)</span>
+<span id="cb31-28"><a href="#cb31-28" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot</span>(POLICE, polrook)</span>
+<span id="cb31-29"><a href="#cb31-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-30"><a href="#cb31-30" aria-hidden="true" tabindex="-1"></a><span class="co"># 尝试其他空间权重</span></span>
+<span id="cb31-31"><a href="#cb31-31" aria-hidden="true" tabindex="-1"></a><span class="do">## 二元权重</span></span>
+<span id="cb31-32"><a href="#cb31-32" aria-hidden="true" tabindex="-1"></a>polB <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;B&quot;</span>)</span>
+<span id="cb31-33"><a href="#cb31-33" aria-hidden="true" tabindex="-1"></a><span class="do">## 行标准化（polrook 默认也是 W）</span></span>
+<span id="cb31-34"><a href="#cb31-34" aria-hidden="true" tabindex="-1"></a>polW <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
+<span id="cb31-35"><a href="#cb31-35" aria-hidden="true" tabindex="-1"></a><span class="do">## 其他样式，如 &quot;C&quot;、&quot;U&quot;</span></span>
+<span id="cb31-36"><a href="#cb31-36" aria-hidden="true" tabindex="-1"></a>polC <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;C&quot;</span>)</span>
+<span id="cb31-37"><a href="#cb31-37" aria-hidden="true" tabindex="-1"></a>polU <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(polgal, <span class="at">style =</span> <span class="st">&quot;U&quot;</span>)</span>
+<span id="cb31-38"><a href="#cb31-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-39"><a href="#cb31-39" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polB)</span>
+<span id="cb31-40"><a href="#cb31-40" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(INC, polU)</span>
+<span id="cb31-41"><a href="#cb31-41" aria-hidden="true" tabindex="-1"></a><span class="fu">moran.plot2</span>(CRIME, polB)</span>
+<span id="cb31-42"><a href="#cb31-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-43"><a href="#cb31-43" aria-hidden="true" tabindex="-1"></a><span class="co"># 同时报告散点图斜率与按总权重修正后的 Moran 指数</span></span>
+<span id="cb31-44"><a href="#cb31-44" aria-hidden="true" tabindex="-1"></a>weights_by_style <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">B =</span> polB, <span class="at">W =</span> polW, <span class="at">C =</span> polC, <span class="at">U =</span> polU)</span>
+<span id="cb31-45"><a href="#cb31-45" aria-hidden="true" tabindex="-1"></a>zinc <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(INC))</span>
+<span id="cb31-46"><a href="#cb31-46" aria-hidden="true" tabindex="-1"></a><span class="fu">vapply</span>(weights_by_style, <span class="cf">function</span>(w) {</span>
+<span id="cb31-47"><a href="#cb31-47" aria-hidden="true" tabindex="-1"></a>  lag_inc <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(w, zinc)</span>
+<span id="cb31-48"><a href="#cb31-48" aria-hidden="true" tabindex="-1"></a>  slope <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(lag_inc <span class="sc">~</span> zinc))[<span class="dv">2</span>])</span>
+<span id="cb31-49"><a href="#cb31-49" aria-hidden="true" tabindex="-1"></a>  I <span class="ot">&lt;-</span> <span class="fu">moran</span>(zinc, w, <span class="at">n =</span> <span class="fu">length</span>(zinc), <span class="at">S0 =</span> <span class="fu">Szero</span>(w))<span class="sc">$</span>I</span>
+<span id="cb31-50"><a href="#cb31-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">slope =</span> slope, <span class="at">Moran_I =</span> I)</span>
+<span id="cb31-51"><a href="#cb31-51" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="r-output">
+<div class="r-output-title">
+<p>运行结果</p>
+</div>
+<pre class="text"><code>                 B          W          C           U
+slope   0.46485629 0.09912832 0.09482143 0.001156359
+Moran_I 0.09482143 0.09912832 0.09482143 0.094821433</code></pre>
+</div>
 <figure>
-<img src="fig/ch3-book/fig_3.5.jpg"
-alt="译本图 3.5。POLICE 数据中 INC 的标准化 Moran 散点图。" />
-<figcaption>图 3.5 译本图 3.5。POLICE 数据中 INC 的标准化 Moran
-散点图。</figcaption>
+<img src="fig/ch3-results/ch3-original-12-1.svg" loading="lazy"
+alt="POLICE INC，Rook W 权重，标准化散点图" />
+<figcaption>图 3.5 POLICE INC，Rook W 权重，标准化散点图</figcaption>
 </figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-2.svg" loading="lazy"
+alt="POLICE INC，Rook W 权重，原变量散点图" />
+<figcaption>图 3.6 POLICE INC，Rook W 权重，原变量散点图</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-3.svg" loading="lazy"
+alt="POLICE INC，标准化变量交给 moran.plot" />
+<figcaption>图 3.7 POLICE INC，标准化变量交给 moran.plot</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-4.svg" loading="lazy"
+alt="POLICE INC，两种标准化绘图方法并排比较" />
+<figcaption>图 3.8 POLICE INC，两种标准化绘图方法并排比较</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-5.svg" loading="lazy"
+alt="POLICE 变量，Rook W 权重，标准化散点图" />
+<figcaption>图 3.9 POLICE 变量，Rook W 权重，标准化散点图</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-6.svg" loading="lazy"
+alt="POLICE 变量，Rook W 权重，原变量散点图" />
+<figcaption>图 3.10 POLICE 变量，Rook W 权重，原变量散点图</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-7.svg" loading="lazy"
+alt="POLICE INC，Rook B 权重" />
+<figcaption>图 3.11 POLICE INC，Rook B 权重</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-8.svg" loading="lazy"
+alt="POLICE INC，Rook U 权重" />
+<figcaption>图 3.12 POLICE INC，Rook U 权重</figcaption>
+</figure>
+<figure>
+<img src="fig/ch3-results/ch3-original-12-9.svg" loading="lazy"
+alt="POLICE CRIME，Rook B 权重" />
+<figcaption>图 3.13 POLICE CRIME，Rook B 权重</figcaption>
+</figure>
+<p><strong>结果解读。</strong> 对 INC，B、C、U
+只对整个权重矩阵作统一缩放，斜率随比例变化，按 <span
+class="math inline">\(n/S_0\)</span> 修正后的 <span
+class="math inline">\(I\)</span> 都约为 0.09482。W
+按各行独立缩放，本例的 <span class="math inline">\(I\)</span> 约为
+0.09913。使用教材绘图函数时，非 W 编码图题中的数值应按斜率解释，只有
+<span class="math inline">\(S_0=n\)</span> 时它等于全局 <span
+class="math inline">\(I\)</span>。</p>
 <h3 id="项目数据的交互图">3.7.4 项目数据的交互图</h3>
 <p>此图用项目 Shapefile
 构造权重，可切换变量和邻接规则。图中数值依该数据与权重计算。HH、LL
@@ -2016,10 +2998,10 @@ style="text-align: left;"><code>Error: object 'CRIME' not found</code></td>
 <p><span id="sec-3-12"></span><span id="本章小结"></span></p>
 <p>本章可从以下方面复核：</p>
 <ol type="1">
-<li><strong>权重对比表：</strong>Columbus Queen 与 Rook
+<li><strong>权重对比表：</strong>Columbus Queen 与 POLICE Rook
 的链接数、平均邻居数、邻居数分布；</li>
-<li><strong>检验结果表：</strong>CRIME（Queen）在正态/随机化/置换三种方法下的
-I、E(I)、方差、Z、p 值；</li>
+<li><strong>检验结果表：</strong>记录各方法的观测 I 和 p
+值。解析检验另读 E(I)、方差和 Z，置换检验另读观测秩；</li>
 <li><strong>POLICE 练习：</strong>CRIME + Rook 的正态、随机化、999
 次置换结果，并解释为何正态与随机化结论不同；</li>
 <li><strong>两幅图：</strong>Columbus 的 Moran 散点图（标注
@@ -2036,6 +3018,7 @@ I）和置换参考分布图（标注观测值）；</li>
 <style>
 .r-output{border:1px solid #dbe4ec;border-radius:8px;margin:8px 0 20px;overflow:hidden;background:#fbfdff}
 .r-output-title{background:#eef5fb;color:#1b4f72;font-size:12.5px;font-weight:700;padding:6px 14px;border-bottom:1px solid #dbe4ec}
+.r-output details summary{padding:8px 14px;color:#1b4f72;cursor:pointer}
 .r-output pre{margin:0;background:#fbfdff;color:#1f2d3d;border-radius:0;padding:12px 16px;font-size:12.5px;line-height:1.5;white-space:pre;overflow-x:auto}
 .interactive-panel{border:1px solid #d6e2ec;border-radius:12px;padding:16px;margin:22px 0;background:#f8fbfd}
 .ip-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px;font-size:14px}

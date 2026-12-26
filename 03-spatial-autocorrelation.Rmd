@@ -1,6 +1,6 @@
 # 空间自相关分析：Moran 指数与空间滞后 {#spatial-autocorrelation}
 
-本章回答一个核心问题：**相邻地区之间的属性值是否相似？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。代码下方保留原书的结果供对照。
+本章回答一个核心问题：**相邻地区之间的属性值是否相似？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。各代码块下方展示运行结果和读法。
 
 ::: callout
 **阅读路线：**理解 listw 的六种标准化方式并构造权重 → 写出 Moran\'s I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在 POLICE 上重复 → 构造空间滞后 → Moran 散点图 → GeoDa 对照 → 综合复核。
@@ -26,7 +26,7 @@
   GeoDa       可视化地图、Moran 散点图、LISA 聚类图，作为 R 的对照
 
 ::: callout
-**数据约定：**Columbus 有 49 个社区（ID 为 `POLYID`），POLICE 有 82 个县（ID 为 `FIPSNO`）。两套数据来自不同地区，权重不能混用。原书代码保存在 `chapter3-original/code/chapter3.Rmd`。运行原书代码时以 `chapter3-original/code/` 为工作目录，配套 POLICE 数据位于相对路径 `../data/police/`；网页版通过 MathJax CDN 渲染公式。
+**数据约定：**Columbus 有 49 个社区（ID 为 `POLYID`），POLICE 有 82 个县（ID 为 `FIPSNO`）。两套数据来自不同地区，权重不能混用。配套代码保存在 `chapter3-original/code/chapter3.Rmd`。运行配套代码时以 `chapter3-original/code/` 为工作目录，运行输出使用 R 4.6.2 与 spdep 1.4-3。配套 POLICE 数据位于相对路径 `../data/police/`；网页版通过 MathJax CDN 渲染公式。
 :::
 
 ## 从邻接表到空间权重对象 {#s3.2}
@@ -37,62 +37,95 @@
 
 `nb` 记录每个地区的邻居。`nb2listw()` 按指定规则附加权重，返回后续检验所用的 `listw` 对象。
 
-**Usage（译本）**
+**调用格式**
 
 ```r
 nb2listw(neighbours, glist=NULL, style="W", zero.policy=NULL)
 ```
 
-**Arguments（译本）**
+**参数说明**
 
-- **`neighbours`** — an object of class nb
-- **`glist`** — list of general weights corresponding to neighbours
-- **`style`** — style can take values “W”, “B”, “C”, “U”, “minmax” and “S”
-- **`zero.policy`** — default NULL, use global option value; if FALSE stop with error for any empty neighbour sets, if TRUE permit the weights list to be formed with zero-length weights vectors
+| 参数 | 说明 |
+|:--|:--|
+| `neighbours` | `nb` 类邻接表，记录各地区的邻居位置。 |
+| `glist` | 各邻接对的初始权重列表，顺序与 `neighbours` 一致。省略时，相邻权重为 1。 |
+| `style` | 权重编码，默认为 `"W"`，也可用 `"B"`、`"C"`、`"U"`、`"minmax"` 或 `"S"`。 |
+| `zero.policy` | `NULL` 沿用全局设置。`FALSE` 遇到无邻居地区时报错，`TRUE` 允许空权重向量。 |
 
-用四个相邻地区 (1—2—3—4) 对照。第 1 地区只有邻居 2，第 2 地区有邻居 1 和 3。每条相邻关系按方向记录，全矩阵有六个非零位置。
+设 $b_{ij}$ 是地区 $i$ 到地区 $j$ 的初始权重。记行和 $r_i=\sum_j b_{ij}$、列和 $c_j=\sum_i b_{ij}$、总和 $T=\sum_{i,j}b_{ij}$。以下以 $n$ 个地区、无孤岛、初始权重非负为前提。
 
-| 编码 | 第 1 行第 2 列 | 第 2 行第 1 列 | 权重总和 | 计算方式 |
-|:--|--:|--:|--:|:--|
-| B | 1 | 1 | 6 | 相邻记 1 |
-| W | 1 | 1/2 | 4 | 每行分别除以该行邻居数 |
-| C | 2/3 | 2/3 | 4 | 六条有向边平分 4 |
-| U | 1/6 | 1/6 | 1 | 六条有向边平分 1 |
-| minmax | 1/2 | 1/2 | 3 | 除以最大行和与最大列和中较小者，本例为 2 |
-| S | 0.8284 | 0.5858 | 4 | 先按行平方和的平方根缩放，再将总权重调为 4 |
+**B · 基础权重。** 未提供 `glist` 时，相邻取 1，其余取 0。提供 `glist` 时，沿用给定的初始权重。
 
-```{r ch3-weight-styles, eval=FALSE}
-nb4 <- spdep::cell2nb(1, 4, type = "rook")
-for (style in c("B", "W", "C", "U", "minmax", "S")) {
-  print(round(spdep::listw2mat(spdep::nb2listw(nb4, style = style)), 4))
-}
-```
+$$w_{ij}=b_{ij}.$$
+
+**W · 行标准化。** 每行除以本行总权重。每个地区分配给邻居的权重和为 1，空间滞后可以读作邻域加权平均。
+
+$$w_{ij}=\frac{b_{ij}}{r_i}.$$
+
+**C · 全局标准化。** 对所有边使用同一个乘数，使整个权重矩阵的总和等于地区数 $n$。
+
+$$w_{ij}=\frac{n}{T}b_{ij}.$$
+
+**U · 权重总和归一化。** 每个权重除以全矩阵总权重，得到总和为 1 的矩阵。
+
+$$w_{ij}=\frac{b_{ij}}{T}.$$
+
+**minmax · 按最大行和与最大列和缩放。** 先分别找最大的行和与列和，再以两者中较小的值作为整个矩阵的共同除数。
+
+$$w_{ij}=\frac{b_{ij}}{\min(\max_i r_i,\max_j c_j)}.$$
+
+**S · 方差稳定化。** 先把每行除以该行的欧几里得范数，再将全矩阵统一缩放，使总权重等于 $n$。
+
+$$q_i=\sqrt{\sum_j b_{ij}^{2}},\qquad
+u_{ij}=\frac{b_{ij}}{q_i},\qquad
+w_{ij}=\frac{n}{\sum_{k,l}u_{kl}}u_{ij}.$$
 
 <span id="数据读入与邻接表"></span>
 
-### 原书数据与权重对象
+### Columbus 与 POLICE 的空间权重
 
-下面各代码块保留附件 `chapter3.Rmd` 的完整代码。按顺序运行即可延续原书的 `attach()` 与 `detach()` 状态。若当前版本不提供 `spdep()`，运行时跳过这一行即可。
+按顺序运行各代码块。Columbus 从 `spdep` 内置数据读取，POLICE 读入配套 CSV 和 Rook 邻接表。用 `packageVersion()` 检查当前安装的包版本。
 
 ```{r ch3-original-1, eval=FALSE}
 # 先读入 police，再载入 Columbus，两个样本各用自己的权重
 police <- read.csv("../data/police/police.csv", header = TRUE)
 library(spdep)
-# 原书如此。若当前版本找不到该函数，可单独跳过此行。
-spdep()
 polgal <- read.gal("../data/police/policerook.gal", override.id = TRUE)
 
 data(columbus)
 
 attach(columbus)
 
+packageVersion("spdep")
+c(Columbus = nrow(columbus), POLICE = nrow(police))
+c(Columbus_Queen = length(col.gal.nb), POLICE_Rook = length(polgal))
 help(nb2listw)
 ```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+[1] '1.4.3'
+
+Columbus   POLICE
+      49       82
+
+Columbus_Queen    POLICE_Rook
+            49             82
+```
+
+:::
+
+**结果解读。** 样本数与权重表地区数一一对应。Columbus 的 Queen 权重使用内置邻接表，POLICE 的 Rook 权重来自配套 GAL。帮助命令在 R 中打开函数文档，参数见上文。
 
 
 <span id="columbus-的-queen-权重对象"></span>
 
-**Columbus 的 Queen 权重。** 原书从 `col.gal.nb` 得到 `colqueen`，后续 Columbus 检验、滞后与散点图均使用该对象。
+**Columbus 的 Queen 权重。** 把 `col.gal.nb` 转换为 `colqueen`，后续 Columbus 检验、滞后与散点图均使用该对象。
 
 ```{r ch3-original-2, eval=FALSE}
 colqueen <- nb2listw(col.gal.nb)    # 将邻居编号转成可计算的空间权重
@@ -104,6 +137,203 @@ summary(colqueen)
 colqueen$weights    # 查看每个地区分配给邻居的权重
 ```
 
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+[1] "listw" "nb"
+
+Characteristics of weights list object:
+Neighbour list object:
+Number of regions: 49
+Number of nonzero links: 230
+Percentage nonzero weights: 9.579342
+Average number of links: 4.693878
+Link number distribution:
+
+ 2  3  4  5  6  7  8  9 10
+ 7  7 13  4  9  6  1  1  1
+7 least connected regions:
+1005 1008 1045 1047 1049 1048 1015 with 2 links
+1 most connected region:
+1017 with 10 links
+
+Weights style: W
+Weights constants summary:
+   n   nn S0       S1       S2
+W 49 2401 49 23.48489 204.6687
+```
+
+<details>
+<summary>展开：49 个地区的权重及邻居数</summary>
+
+```text
+[[1]]
+[1] 0.5 0.5
+
+[[2]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[3]]
+[1] 0.25 0.25 0.25 0.25
+
+[[4]]
+[1] 0.25 0.25 0.25 0.25
+
+[[5]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[6]]
+[1] 0.5 0.5
+
+[[7]]
+[1] 0.25 0.25 0.25 0.25
+
+[[8]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[9]]
+[1] 0.125 0.125 0.125 0.125 0.125 0.125 0.125 0.125
+
+[[10]]
+[1] 0.25 0.25 0.25 0.25
+
+[[11]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[12]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[13]]
+[1] 0.25 0.25 0.25 0.25
+
+[[14]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[15]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[16]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[17]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[18]]
+[1] 0.25 0.25 0.25 0.25
+
+[[19]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[20]]
+ [1] 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1
+
+[[21]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[22]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[23]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[24]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[25]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[26]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[27]]
+[1] 0.25 0.25 0.25 0.25
+
+[[28]]
+[1] 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111
+
+[[29]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[30]]
+[1] 0.25 0.25 0.25 0.25
+
+[[31]]
+[1] 0.5 0.5
+
+[[32]]
+[1] 0.25 0.25 0.25 0.25
+
+[[33]]
+[1] 0.25 0.25 0.25 0.25
+
+[[34]]
+[1] 0.25 0.25 0.25 0.25
+
+[[35]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[36]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[37]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[38]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[39]]
+[1] 0.5 0.5
+
+[[40]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[41]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[42]]
+[1] 0.5 0.5
+
+[[43]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[44]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[45]]
+[1] 0.25 0.25 0.25 0.25
+
+[[46]]
+[1] 0.5 0.5
+
+[[47]]
+[1] 0.5 0.5
+
+[[48]]
+[1] 0.25 0.25 0.25 0.25
+
+[[49]]
+[1] 0.3333333 0.3333333 0.3333333
+
+attr(,"mode")
+[1] "binary"
+attr(,"W")
+[1] TRUE
+attr(,"comp")
+attr(,"comp")$d
+ [1]  2  3  4  4  7  2  4  6  8  4  5  6  4  6  6  7  3  4  3 10  3  6  3  7  7  6  4  9  7  4  2  4
+[33]  4  4  7  5  6  6  2  5  3  2  6  5  4  2  2  4  3
+```
+
+</details>
+
+:::
+
+**结果解读。** `class()` 显示对象同时具有 `listw` 和 `nb` 类。49 个地区共有 230 条有向链接，平均每地 4.69 个邻居。W 编码下 $S_0=49$。第一行有两个邻居，各分得 0.5。
+
 
 **POLICE 的 Rook 权重。** `polrook` 由配套 GAL 转换，用于后续 POLICE 算例。
 
@@ -113,6 +343,300 @@ summary(polrook)
 
 polrook$weights
 ```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+Characteristics of weights list object:
+Neighbour list object:
+Number of regions: 82
+Number of nonzero links: 402
+Percentage nonzero weights: 5.978584
+Average number of links: 4.902439
+Link number distribution:
+
+ 2  3  4  5  6  7
+ 1 13 16 23 21  8
+1 least connected region:
+28045 with 2 links
+8 most connected regions:
+28145 28071 28135 28043 28155 28007 28163 28085 with 7 links
+
+Weights style: W
+Weights constants summary:
+   n   nn S0       S1       S2
+W 82 6724 82 35.14864 332.3231
+```
+
+<details>
+<summary>展开：82 个县的权重及邻居数</summary>
+
+```text
+[[1]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[2]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[3]]
+[1] 0.25 0.25 0.25 0.25
+
+[[4]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[5]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[6]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[7]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[8]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[9]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[10]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[11]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[12]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[13]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[14]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[15]]
+[1] 0.25 0.25 0.25 0.25
+
+[[16]]
+[1] 0.25 0.25 0.25 0.25
+
+[[17]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[18]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[19]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[20]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[21]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[22]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[23]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[24]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[25]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[26]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[27]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[28]]
+[1] 0.25 0.25 0.25 0.25
+
+[[29]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[30]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[31]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[32]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[33]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[34]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[35]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[36]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[37]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[38]]
+[1] 0.25 0.25 0.25 0.25
+
+[[39]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[40]]
+[1] 0.25 0.25 0.25 0.25
+
+[[41]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[42]]
+[1] 0.25 0.25 0.25 0.25
+
+[[43]]
+[1] 0.25 0.25 0.25 0.25
+
+[[44]]
+[1] 0.25 0.25 0.25 0.25
+
+[[45]]
+[1] 0.25 0.25 0.25 0.25
+
+[[46]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[47]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[48]]
+[1] 0.25 0.25 0.25 0.25
+
+[[49]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[50]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[51]]
+[1] 0.25 0.25 0.25 0.25
+
+[[52]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[53]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[54]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[55]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[56]]
+[1] 0.25 0.25 0.25 0.25
+
+[[57]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[58]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[59]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[60]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[61]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[62]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[63]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[64]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[65]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[66]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[67]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[68]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[69]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[70]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[71]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[72]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[73]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[74]]
+[1] 0.25 0.25 0.25 0.25
+
+[[75]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[76]]
+[1] 0.25 0.25 0.25 0.25
+
+[[77]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[78]]
+[1] 0.25 0.25 0.25 0.25
+
+[[79]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[80]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[81]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[82]]
+[1] 0.5 0.5
+
+attr(,"mode")
+[1] "binary"
+attr(,"W")
+[1] TRUE
+attr(,"comp")
+attr(,"comp")$d
+ [1] 3 3 4 3 3 5 5 5 6 7 7 6 5 6 4 4 5 5 7 6 3 5 6 6 7 6 5 4 7 5 5 6 5 5 5 6 7 4 6 4 7 4 4 4 4 6 5 4
+[49] 5 3 4 6 5 3 6 4 6 6 5 5 6 6 5 6 3 7 5 5 5 6 6 3 3 4 3 4 5 4 6 3 3 2
+```
+
+</details>
+
+:::
+
+**结果解读。** 82 个县有 402 条有向链接，平均 4.90 个邻居。本例首县有三个邻居，权重各约为 0.3333。
 
 
 ## 全局 Moran 指数与检验方法 {#s3.4}
@@ -149,42 +673,34 @@ $$E(I)=-\frac{1}{n-1}.$$
 
 ### moran.test 的用法
 
-**Usage（译本）**
+**调用格式**
 
 ```r
-moran.test(x, listw, randomisation=TRUE, zero.policy=NULL,
-  alternative="greater", rank = FALSE, na.action=na.fail, spChk=NULL,
-  adjust.n=TRUE)
+moran.test(x, listw, randomisation = TRUE,
+           zero.policy = attr(listw, "zero.policy"),
+           alternative = "greater", rank = FALSE, na.action = na.fail,
+           spChk = NULL, adjust.n = TRUE, drop.EI2 = FALSE)
 ```
 
-**Arguments（译本）**
+**参数说明**
 
-- **`x`** — 数值向量，长度与 listw 中的地区数一致，排列顺序也要相同。
-  a numeric vector the same length as the neighbours list in listw
+| 参数 | 说明 |
+|:--|:--|
+| `x` | 数值向量，长度与地区数相同，顺序与权重对象一致。 |
+| `listw` | 由 `nb2listw()` 等函数创建的空间权重对象。 |
+| `randomisation` | `TRUE` 使用随机化方差，`FALSE` 使用正态假设下的方差。 |
+| `zero.policy` | 默认沿用权重对象的孤岛设置。允许孤岛时，其空间滞后取 0。 |
+| `alternative` | `greater` 为右尾（默认），`less` 为左尾，`two.sided` 为双侧。 |
+| `rank` | 默认 `FALSE`。`TRUE` 时采用适用于秩数据的方差修正。 |
+| `na.action` | 默认遇到缺失值即停止。省略或排除缺失记录时会相应缩减权重，仅适用于未传入 `glist` 的权重。 |
+| `spChk` | 是否检查向量名称与权重的地区标识一致，`NULL` 沿用全局设置。 |
+| `adjust.n` | 默认从有效样本数中扣除无邻居的地区。 |
+| `drop.EI2` | 默认 `FALSE`。设为 `TRUE` 时模拟旧版 CrimeStat 的方差计算。 |
 
-- **`listw`** — 由 nb2listw 等函数生成的空间权重对象。
-  a listw object created for example by nb2listw
+计算方差还需两个权重常数。设 $r_i^{(W)}$ 与 $c_i^{(W)}$ 分别是权重矩阵 $W$ 的第 $i$ 行与第 $i$ 列之和，则
 
-- **`randomisation`** — 默认 TRUE，用随机化假设计算方差；FALSE 用正态假设计算方差。
-  variance of I calculated under the assumption of randomisation, if FALSE normality
-
-- **`zero.policy`** — NULL 沿用全局设置。对无邻居地区，TRUE 令滞后值为零，FALSE 令其为 NA。
-  default NULL, use global option value; if TRUE assign zero to the lagged value of zones without neighbours, if FALSE assign NA
-
-- **`alternative`** — 备择方向。greater 为右尾（默认），less 为左尾，two.sided 为双侧。
-  a character string specifying the alternative hypothesis, must be one of greater (default), less or two.sided.
-
-- **`rank`** — 连续变量默认 FALSE。对秩数据，TRUE 采用 Cliff 和 Ord 提出的秩修正。
-  logical value - default FALSE for continuous variables, if TRUE, uses the adaptation of Moran's I for ranks suggested by Cliff and Ord (1981, p. 46)
-
-- **`na.action`** — 默认 na.fail 遇缺失值即停止。na.omit 或 na.exclude 会相应删减权重，可能产生孤岛。仅未用 glist 的权重可如此删减。na.pass 在计算空间滞后时以零替代缺失值。
-  a function (default na.fail), can also be na.omit or na.exclude - in these cases the weights list will be subsetted to remove NAs in the data. It may be necessary to set zero.policy to TRUE because this subsetting may create no-neighbour observations. Note that only weights lists created without using the glist argument to nb2listw may be subsetted. If na.pass is used, zero is substituted for NA values in calculating the spatial lag
-
-- **`spChk`** — 是否检查数据向量的名称与空间对象的地区标识一致。NULL 使用全局选项。
-  should the data vector names be checked against the spatial objects for identity integrity, TRUE, or FALSE, default NULL to use get.spChkOption()
-
-- **`adjust.n`** — 默认 TRUE，从有效样本数中扣除无邻居的地区；FALSE 不调整样本数。
-  default TRUE, if FALSE the number of observations is not adjusted for no-neighbour observations, if TRUE, the number of observations is adjusted
+$$S_1=\frac{1}{2}\sum_{i,j}(w_{ij}+w_{ji})^2,\qquad
+S_2=\sum_i(r_i^{(W)}+c_i^{(W)})^2.$$
 
 方差有两种假设：
 
@@ -204,13 +720,15 @@ $$V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2-n)S_1-2nS_2+6S_0^2\b
 
 ### moran.mc 的用法
 
+**调用格式**
+
 ```r
 moran.mc(x, listw, nsim, zero.policy = attr(listw, "zero.policy"),
          alternative = "greater", na.action = na.fail, spChk = NULL,
          return_boot = FALSE, adjust.n = TRUE)
 ```
 
-译本在「置换推断」中说明，`x`、`listw` 是前两个必填参数，第三个必填参数为置换次数 `nsim`，其他共用选项参照 `moran.test()`。上面的完整签名按 [spdep 帮助页](https://r-spatial.github.io/spdep/reference/moran.mc.html) 补齐。
+**参数说明**
 
 | 参数 | 说明 |
 |:--|:--|
@@ -224,7 +742,7 @@ moran.mc(x, listw, nsim, zero.policy = attr(listw, "zero.policy"),
 | `return_boot` | TRUE 时返回相应的 `boot` 对象。 |
 | `adjust.n` | TRUE 时从有效样本数中扣除无邻居地区，FALSE 不调整。 |
 
-第三种方式是**置换检验**：固定观测值集合，随机打乱地区顺序 $B$ 次，得到 $B$ 个"假"的 Moran\'s I 作为参考分布，用观测值在参考分布中的排名计算伪 p 值：
+第三种方式是**置换检验**：固定观测值集合，随机打乱地区顺序 $B$ 次，得到 $B$ 个"假"的 Moran\'s I 作为参考分布，按观测值在参考分布中的秩计算伪 p 值。右尾检验没有并列秩时可写为：
 
 ::: math-block
 $$p=\frac{\#\{I_b \ge I_{obs}\}+1}{B+1}.$$
@@ -237,7 +755,7 @@ $$p=\frac{\#\{I_b \ge I_{obs}\}+1}{B+1}.$$
 
 <span id="sec-3-5"></span>
 
-| 原书调用顺序 | 原假设 | 备择假设 | 译本 p 值 |
+| 检验设置 | 原假设 | 备择假设 | p 值 |
 |:--|:--|:--|--:|
 | CRIME，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 7.374e-08 |
 | INC，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 3.327e-06 |
@@ -265,6 +783,67 @@ moran.test(CRIME, colqueen, alternative = "two.sided")
 moran.test(CRIME, colqueen)    # 留意默认备择方向与上面双侧检验的区别
 ```
 
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+	Moran I test under normality
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3818, p-value = 7.374e-08
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008860962
+
+	Moran I test under normality
+
+data:  INC
+weights: colqueen
+
+Moran I statistic standard deviate = 4.6495, p-value = 3.327e-06
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.416837942      -0.020833333       0.008860962
+
+[1] "htest"
+
+Moran I statistic standard deviate
+                          4.649514
+
+	Moran I test under randomisation
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3427, p-value = 9.157e-08
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008991121
+
+	Moran I test under randomisation
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3427, p-value = 4.578e-08
+alternative hypothesis: greater
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008991121
+```
+
+:::
+
+**结果解读。** 输出的 `standard deviate` 是 $Z$。下方的 `Moran I statistic`、`Expectation` 和 `Variance` 分别是观察指数、零假设期望和零假设方差。`class(mornorINC)` 返回 `htest`。
+
 
 固定 CRIME 与 `colqueen`，两种方差假设下观测 $I$ 约为 0.48577，期望为 $-1/48$。正态转为随机化时，方差从 0.008861 变为 0.008991，$Z$ 和 p 值随之变化。固定随机化假设，从双侧改右尾时，观测 $I$、期望、方差和 $Z$ 均不变，备择与尾概率改变。此例 $Z>0$，右尾 p 值约为双侧的一半。
 
@@ -274,9 +853,10 @@ moran.test(CRIME, colqueen)    # 留意默认备择方向与上面双侧检验�
 
 ### 置换推断
 
-两次 99 次置换调用均检验同一组假设。$H_0$ 为 CRIME 在固定的 Queen 权重下可交换；$H_1$ 为存在正空间自相关。第二次调用先固定随机种子，观测 $I$ 与权重保持相同，模拟值可随随机状态改变。99 次置换时右尾 p 值最小为 0.01。
+下面的两次调用各进行 99 次置换，检验同一组假设。$H_0$ 为 CRIME 在固定的 Queen 权重下可交换；$H_1$ 为存在正空间自相关。第二次调用先固定随机种子，观测 $I$ 与权重保持相同，模拟值可随随机状态改变。99 次置换时右尾 p 值最小为 0.01。
 
 ```{r ch3-original-5, eval=FALSE}
+set.seed(2026)
 morpermCRIME <- moran.mc(CRIME, colqueen, 99)    # 固定地图，打乱观测值 99 次
 
 morpermCRIME
@@ -287,8 +867,82 @@ set.seed(123456)    # 固定随机种子，便于复现排列结果
 
 morpermCRIME <- moran.mc(CRIME, colqueen, 99)
 
+morpermCRIME
 morpermCRIME$res
 ```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+	Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: colqueen
+number of simulations + 1: 100
+
+statistic = 0.48577, observed rank = 100, p-value = 0.01
+alternative hypothesis: greater
+
+	Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: colqueen
+number of simulations + 1: 100
+
+statistic = 0.48577, observed rank = 100, p-value = 0.01
+alternative hypothesis: greater
+```
+
+<details>
+<summary>展开：两次运行的完整置换向量</summary>
+
+```text
+  [1] -0.0253189893 -0.1017842429 -0.1180440443 -0.0820291399 -0.0698693367  0.0762176657
+  [7]  0.0246317367 -0.1129752711  0.1135139280 -0.0334456130 -0.1649592586  0.0599248608
+ [13] -0.1299731753  0.0772365760 -0.1555068367 -0.1978170658  0.0853726545 -0.0259790427
+ [19] -0.0229556804 -0.0402980624 -0.0095257803 -0.0378452550  0.1359374736 -0.0474777697
+ [25] -0.0529148964 -0.0002329668  0.0486605110  0.1011012026 -0.1585278824 -0.0245194432
+ [31] -0.0860819221  0.0004317529 -0.0978866077 -0.0185627679  0.1095006713 -0.0553199379
+ [37] -0.0017902802  0.0717485657  0.0523726777 -0.2044061522 -0.1741115700  0.1780470137
+ [43]  0.1043068342 -0.1954805963 -0.1421650161 -0.0709037170  0.0239780320 -0.0077133439
+ [49] -0.1299073015 -0.0728905300 -0.1449329717  0.0391007916  0.0047522203  0.0090715265
+ [55]  0.0084116684  0.0908707544 -0.0258377163  0.1126568685  0.0691944000 -0.1321547678
+ [61] -0.0317684128  0.0567460739 -0.0498208226 -0.0470014917  0.0878406006 -0.1097321268
+ [67]  0.0920039854  0.0209276439 -0.0379535758 -0.0103528558 -0.0627570373 -0.1851474904
+ [73]  0.0928138202 -0.1294575119  0.0010299067  0.0467208856 -0.0822299054  0.0460246893
+ [79]  0.0718753237 -0.0636370975 -0.1201772661  0.1819751937 -0.1012513031 -0.1547533198
+ [85]  0.1026143044 -0.1250480544 -0.1156881368 -0.0923430202  0.0156789002 -0.0849285597
+ [91]  0.0999806506 -0.1104860584 -0.2262823672  0.0522959283  0.0418599951  0.1892881013
+ [97] -0.1640902194  0.0239762013  0.1492126982  0.4857709137
+
+  [1] -0.0717452277 -0.1505879796 -0.0411220065  0.0939157746 -0.0472290742  0.0056030008
+  [7] -0.1414247345 -0.0358218958 -0.0932567333 -0.0288630478  0.1840888269  0.0345757007
+ [13] -0.0740799759 -0.1203253777  0.0493340661  0.0299115369 -0.0325175052  0.0164843283
+ [19]  0.0346001532 -0.0758547785 -0.1113828181  0.2396208924  0.2027143681 -0.0434335836
+ [25] -0.0298571151 -0.1481730942 -0.1171749598  0.1647395498  0.0493935265 -0.1493050531
+ [31]  0.0209839476  0.1839561635  0.0687869969 -0.1181003684  0.1003508771  0.0544035507
+ [37] -0.1361416314 -0.0601028099  0.0714610313  0.0685785598  0.0248305402 -0.0485657281
+ [43] -0.0639473521  0.0278842926  0.0169638666 -0.1747039310 -0.0414164067 -0.0203909203
+ [49] -0.0061731973 -0.2323921394  0.2186682974  0.0169980449 -0.1057810304 -0.0112676643
+ [55]  0.0329315030 -0.1196243681 -0.1129701012  0.1487626499 -0.1056593934  0.0972189716
+ [61] -0.1096443666  0.0399868410 -0.0809393447 -0.2292815278 -0.0353180163  0.1104244656
+ [67] -0.0481575143  0.0295656242  0.0196768210  0.0098295665  0.0689670623 -0.0724584573
+ [73] -0.0583747383  0.0536609618 -0.1941003265 -0.0841426313  0.0584095144 -0.1139196493
+ [79] -0.1543525243  0.0823874445  0.1701450548 -0.0139694906  0.0517299521 -0.1496394157
+ [85]  0.0592141822 -0.0005550905 -0.1393365108 -0.0132818543 -0.0119246557  0.1025302088
+ [91]  0.0059546171 -0.0145847632 -0.1034070799 -0.0439081399 -0.0031741985  0.0736375159
+ [97] -0.0849897137  0.0515777787  0.0985227305  0.4857709137
+```
+
+</details>
+
+:::
+
+**结果解读。** 两次运行的观测 $I$ 都约为 0.48577，且大于本次各自的 99 个模拟值，所以秩均为 100，右尾 p 值均为 0.01。两个 `res` 向量的前 99 项来自不同随机序列，末项是同一个观测值。
 
 
 ### 绘制推断分布
@@ -298,7 +952,7 @@ morp <- morpermCRIME$res[1:length(morpermCRIME$res) - 1]    # 取前 99 个模�
 
 zz <- density(morp)
 
-# 原书使用 plot.density，部分 R 版本不能直接调用此方法。
+# 取出 density 对象对应的绘图方法。
 plot.density <- getS3method("plot", "density")
 
 plot.density(
@@ -318,29 +972,46 @@ abline(v = morpermCRIME$statistic,lwd = 2,col = 4)
 detach(columbus)
 ```
 
+![Columbus CRIME 的置换参考分布与观测指数](fig/ch3-results/ch3-original-6-1.svg){loading=lazy}
 
-![译本图 3.1。置换生成的参考分布与观测 Moran 指数。](fig/ch3-book/fig_3.1.jpg)
+**结果解读。** 直方图和密度线来自 99 个模拟值，右侧竖线是观测 $I$。观察值远离大部分模拟值，与右尾检验的结果一致。
+
 
 <span id="在同一组置换下比较单侧与双侧"></span>
 
 ### 同一批置换的右尾与双侧比较
 
-若改为双侧，原假设、观测 $I$、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。可在运行原书的 `detach(columbus)` 之前用下列补充代码核对。
+若改为双侧，原假设、观测 $I$、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。此处从 Columbus 数据框直接取 CRIME，延续同一权重。
 
 ```{r ch3-permutation-tails, eval=FALSE}
 set.seed(123456)
-right_tail <- moran.mc(CRIME, colqueen, nsim = 99, alternative = "greater")
+right_tail <- moran.mc(columbus$CRIME, colqueen, nsim = 99, alternative = "greater")
 set.seed(123456)
-two_sided <- moran.mc(CRIME, colqueen, nsim = 99, alternative = "two.sided")
+two_sided <- moran.mc(columbus$CRIME, colqueen, nsim = 99, alternative = "two.sided")
 stopifnot(identical(right_tail$res, two_sided$res))
 c(right_tail = right_tail$p.value, two_sided = two_sided$p.value)
 ```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+right_tail  two_sided
+      0.01       0.00
+```
+
+:::
+
+**结果解读。** 相同随机种子得到同一批模拟值。右尾输出为 0.01，双侧输出为 0.00。这里的 0 是 spdep 1.4-3 双侧秩公式在观测值位于极端秩时的返回值，不能解释为零假设成立的概率为零。报告时应说明置换次数与该版本的取尾规则。
 
 ## POLICE 数据的空间自相关 {#s3.7}
 
 <span id="sec-3-7"></span>
 
-| 原书算例 | 原假设 | 备择假设 |
+| 检验设置 | 原假设 | 备择假设 |
 |:--|:--|:--|
 | Rook，正态双侧 | CRIME 无空间相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 |
 | Rook，随机化双侧 | CRIME 在固定 Rook 权重下可交换 | 存在正或负的空间自相关 |
@@ -355,17 +1026,61 @@ moran.test(CRIME,
            alternative = "two.sided")
 
 moran.test(CRIME, polrook, alternative = "two.sided")
-# 译本原文为 moran.test，第三个参数并不表示置换次数。
+# 固定随机种子，便于复现 999 次置换的结果。
+set.seed(2026)
 moran.mc(CRIME, polrook, nsim = 999, alternative = "greater")
 ```
 
+::: r-output
 
-译本前两个调用的 p 值分别为 0.05604 和 0.0142。固定变量与权重时，方差假设改变了 $Z$ 和 p 值，观测 $I$ 仍约为 0.12167。第三个调用使用置换秩，且备择改为右尾；比较 p 值时这两项变化都要考虑。
+::: r-output-title
+运行结果
+:::
+
+```text
+	Moran I test under normality
+
+data:  CRIME
+weights: polrook
+
+Moran I statistic standard deviate = 1.9108, p-value = 0.05604
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.121668149      -0.012345679       0.004919118
+
+	Moran I test under randomisation
+
+data:  CRIME
+weights: polrook
+
+Moran I statistic standard deviate = 2.4522, p-value = 0.0142
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.121668149      -0.012345679       0.002986579
+
+	Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: polrook
+number of simulations + 1: 1000
+
+statistic = 0.12167, observed rank = 988, p-value = 0.013
+alternative hypothesis: greater
+```
+
+:::
+
+**结果解读。** 在 5% 水平下，正态双侧的 p 值 0.05604 略高于阈值，随机化双侧的 0.0142 低于阈值。固定种子后的置换右尾 p 值为 0.013，观测秩为 988。三种设置的观测 $I$ 均约为 0.12167。
+
+
+固定变量与权重时，正态与随机化方差的不同会改变 $Z$ 和 p 值。第三个调用使用置换秩，且备择改为右尾；比较 p 值时这两项变化都要考虑。
 
 <details id="s3.7.1">
 <summary>补充阅读：POLICE 的 5 近邻权重</summary>
 
-前一版项目的拓展示例使用 POLICE Shapefile。将县界投影到 EPSG:5070，再以质心计算五近邻，82 个县各选 5 个邻居，共 410 条有方向的链接。近邻关系可能不对称。切换 Rook 与 5 近邻会改变观测统计量和置换参考分布。
+五近邻示例使用 POLICE Shapefile。将县界投影到 EPSG:5070，再以质心计算五近邻，82 个县各选 5 个邻居，共 410 条有方向的链接。近邻关系可能不对称。切换 Rook 与 5 近邻会改变观测统计量和置换参考分布。
 
 </details>
 
@@ -373,7 +1088,7 @@ moran.mc(CRIME, polrook, nsim = 999, alternative = "greater")
 
 <span id="sec-3-8"></span>
 
-空间滞后是按权重求和。对行标准化的权重，它是邻居取值的加权平均。原书先将 Columbus 的三列变量组成矩阵，逐项查看权重对象，并手算第一个地区核对结果。
+空间滞后是按权重求和。对行标准化的权重，它是邻居取值的加权平均。先将 Columbus 的三列变量组成矩阵，逐项查看权重对象，并手算第一个地区核对结果。
 
 ### Columbus 的空间滞后
 
@@ -405,6 +1120,169 @@ summary(wxx)
 detach(columbus)
 ```
 
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+   CRIME      INC    HOVAL
+24.71427 18.59400 35.45850
+
+     CRIME              INC             HOVAL
+ Min.   : 0.1783   Min.   : 4.477   Min.   :17.90
+ 1st Qu.:20.0485   1st Qu.: 9.963   1st Qu.:25.70
+ Median :34.0008   Median :13.380   Median :33.50
+ Mean   :35.1288   Mean   :14.375   Mean   :38.44
+ 3rd Qu.:48.5855   3rd Qu.:18.324   3rd Qu.:43.30
+ Max.   :68.8920   Max.   :31.070   Max.   :96.40
+
+       V1              V2               V3
+ Min.   :13.85   Min.   : 8.539   Min.   :23.41
+ 1st Qu.:24.71   1st Qu.:10.957   1st Qu.:30.82
+ Median :35.90   Median :14.303   Median :36.38
+ Mean   :34.88   Mean   :14.742   Mean   :38.73
+ 3rd Qu.:45.39   3rd Qu.:17.161   3rd Qu.:45.36
+ Max.   :54.91   Max.   :26.066   Max.   :75.13
+```
+
+<details>
+<summary>展开：两组完整矩阵、属性、手算和描述统计</summary>
+
+```text
+          CRIME    INC  HOVAL
+ [1,] 15.725980 19.531 80.467
+ [2,] 18.801754 21.232 44.567
+ [3,] 30.626781 15.956 26.350
+ [4,] 32.387760  4.477 33.200
+ [5,] 50.731510 11.252 23.225
+ [6,] 26.066658 16.029 28.750
+ [7,]  0.178269  8.438 75.000
+ [8,] 38.425858 11.337 37.125
+ [9,] 30.515917 17.586 52.600
+[10,] 34.000835 13.598 96.400
+[11,] 62.275448  7.467 19.700
+[12,] 56.705669 10.048 19.900
+[13,] 46.716129  9.549 41.700
+[14,] 57.066132  9.963 42.900
+[15,] 48.585487  9.873 18.000
+[16,] 54.838711  7.625 18.800
+[17,] 36.868774  9.798 41.750
+[18,] 43.962486 13.185 60.000
+[19,] 54.521965 11.618 30.600
+[20,]  0.223797 31.070 81.267
+[21,] 40.074074 10.655 19.975
+[22,] 33.705048 11.709 30.450
+[23,] 20.048504 21.155 47.733
+[24,] 38.297871 14.236 53.200
+[25,] 61.299175  8.461 17.900
+[26,] 40.969742  8.085 20.300
+[27,] 52.794430 10.822 34.100
+[28,] 56.919785  7.856 22.850
+[29,] 60.750446  8.681 32.500
+[30,] 68.892044 13.906 22.500
+[31,] 17.677214 16.940 31.800
+[32,] 19.145592 18.942 40.300
+[33,] 41.968163  9.918 23.600
+[34,] 23.974028 14.948 28.450
+[35,] 39.175053 12.814 27.000
+[36,] 14.305556 18.739 36.300
+[37,] 42.445076 17.017 43.300
+[38,] 53.710938 11.107 22.700
+[39,] 19.100863 18.477 39.600
+[40,] 16.241299 29.833 61.950
+[41,] 18.905146 22.207 42.100
+[42,] 16.491890 25.873 44.333
+[43,] 36.663612 13.380 25.700
+[44,] 25.962263 16.961 33.500
+[45,] 29.028488 14.135 27.733
+[46,] 16.530533 18.324 76.100
+[47,] 27.822861 18.950 42.500
+[48,] 26.645266 11.813 26.800
+[49,] 22.541491 18.796 35.800
+
+          [,1]      [,2]     [,3]
+ [1,] 24.71427 18.594000 35.45850
+ [2,] 26.24684 13.321333 46.67233
+ [3,] 29.41175 14.123000 45.36475
+ [4,] 34.64648 14.944250 32.81675
+ [5,] 38.41199 11.817857 30.81786
+ [6,] 40.62371 14.419000 37.91250
+ [7,] 49.72845 10.224250 35.40625
+ [8,] 41.49913  8.538500 35.45417
+ [9,] 36.94778 13.759625 39.53650
+[10,] 25.32838 17.540750 51.51675
+[11,] 49.85745 10.027000 23.41000
+[12,] 43.25009  9.063167 39.20417
+[13,] 38.09398  9.946500 43.73125
+[14,] 42.82054 10.077167 41.00000
+[15,] 50.10508 10.079333 25.42083
+[16,] 52.59890 10.461857 33.08571
+[17,] 18.09105 21.941000 75.13333
+[18,] 51.18117 10.860500 36.37500
+[19,] 46.44216 12.461333 52.03333
+[20,] 32.44636 15.617500 45.58830
+[21,] 43.72131 14.363333 34.71667
+[22,] 35.90408 14.836167 51.25283
+[23,] 18.74605 19.936666 54.43900
+[24,] 54.90556 10.590143 28.89643
+[25,] 47.26828 10.563143 31.17857
+[26,] 48.62931 10.694333 29.05000
+[27,] 33.20420 15.138250 39.54175
+[28,] 47.42423 10.957111 27.98333
+[29,] 51.79066 11.524000 28.96429
+[30,] 45.39187 12.647250 37.24375
+[31,] 19.13979 16.843500 32.37500
+[32,] 13.85469 26.066250 58.26250
+[33,] 37.27827 15.640500 41.30425
+[34,] 22.13718 18.051750 33.10200
+[35,] 33.09855 17.160714 38.79529
+[36,] 18.75491 18.912400 44.05660
+[37,] 50.99422 11.510833 25.66383
+[38,] 43.65271 12.784833 30.80833
+[39,] 15.41804 18.531500 56.20000
+[40,] 21.05449 20.796600 46.63340
+[41,] 21.06992 22.575000 48.25000
+[42,] 19.13979 16.843500 32.37500
+[43,] 36.16118 13.974500 30.17217
+[44,] 35.74727 13.582000 27.60000
+[45,] 32.07386 15.251500 32.90000
+[46,] 16.70321 18.607999 37.95000
+[47,] 17.57322 26.020001 52.02500
+[48,] 28.54896 15.818000 30.68325
+[49,] 27.21201 14.303000 29.34433
+
+$names
+[1] "style"      "neighbours" "weights"
+
+$class
+[1] "listw" "nb"
+
+$region.id
+ [1] 1005 1001 1006 1002 1007 1008 1004 1003 1018 1010 1038 1037 1039 1040 1009 1036 1011 1042 1041
+[20] 1017 1043 1019 1012 1035 1032 1020 1021 1031 1033 1034 1045 1013 1022 1044 1023 1046 1030 1024
+[39] 1047 1016 1014 1049 1029 1025 1028 1048 1015 1027 1026
+
+$call
+nb2listw(neighbours = col.gal.nb)
+
+$zero.policy
+[1] FALSE
+
+[[1]]
+[1] 2 3
+
+[[1]]
+[1] 0.5 0.5
+```
+
+</details>
+
+:::
+
+**结果解读。** 第 1 地区的邻居为第 2、3 行，权重各 0.5。手算 CRIME 滞后得到 24.71427，与滞后矩阵第一行一致。CRIME 的原始范围约为 0.18–68.89，邻域平均后的范围约为 13.85–54.91。
+
 
 ### POLICE 的空间滞后
 
@@ -423,6 +1301,34 @@ summary(wpolicex)
 detach(police)
 ```
 
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+     CRIME            POLICE             INC
+ Min.   :   5.0   Min.   :   49.0   Min.   : 4836
+ 1st Qu.:  76.5   1st Qu.:  291.5   1st Qu.: 6520
+ Median : 141.5   Median :  432.5   Median : 7008
+ Mean   : 194.5   Mean   :  927.8   Mean   : 7198
+ 3rd Qu.: 298.0   3rd Qu.:  955.8   3rd Qu.: 7612
+ Max.   :1739.0   Max.   :10971.0   Max.   :10506
+
+       V1              V2               V3
+ Min.   : 38.5   Min.   : 225.0   Min.   :6109
+ 1st Qu.:125.4   1st Qu.: 469.0   1st Qu.:6847
+ Median :163.0   Median : 690.5   Median :7092
+ Mean   :191.8   Mean   : 931.5   Mean   :7191
+ 3rd Qu.:224.6   3rd Qu.: 991.1   3rd Qu.:7449
+ Max.   :732.7   Max.   :3434.0   Max.   :8608
+```
+
+:::
+
+**结果解读。** 滞后矩阵的 V1、V2、V3 依次对应 CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最小值从 49 升为 225，显示邻域平均后的范围收缩。
+
 
 分别比较 `summary()` 中原变量和滞后变量的极差，观察邻域平均后的分布。
 
@@ -438,7 +1344,8 @@ attach(columbus)
 # jpeg(file="../fig/fig_3.2.jpg")
 
 # 横轴为本地值，纵轴为空间滞后
-moran.plot(CRIME, colqueen)
+influence <- moran.plot(CRIME, colqueen, return_df = TRUE)
+influence[influence$is_inf, c("labels", "x", "wx")]
 
 # dev.off()
 
@@ -447,12 +1354,28 @@ moran.plot(CRIME, colqueen)
 # inf <- moran.plot(CRIME, colqueen, quiet = TRUE)
 ```
 
+::: r-output
 
-![译本图 3.2。Columbus CRIME 的 Moran 散点图。](fig/ch3-book/fig_3.2.jpg)
+::: r-output-title
+运行结果
+:::
+
+```text
+   labels         x       wx
+7    1004  0.178269 49.72845
+30   1034 68.892044 45.39187
+```
+
+:::
+
+![Columbus CRIME 的 Moran 散点图](fig/ch3-results/ch3-original-10-1.svg){loading=lazy}
+
+**结果解读。** 横轴是本地 CRIME，纵轴为邻居 CRIME 的加权平均。控制台列出的地区是影响度诊断标记点，可回到图中检查其位置。
+
 
 ### 标准化的 Moran 散点图
 
-原书先逐步画出图，再封装为 `moran.plot2()`。横轴是标准化的本地值，纵轴是标准化变量的空间滞后。行标准化且没有孤岛时，拟合斜率等于全局 Moran 指数。
+先逐步画出图，再封装为 `moran.plot2()`。横轴是标准化的本地值，纵轴是标准化变量的空间滞后。行标准化且没有孤岛时，拟合斜率等于全局 Moran 指数。
 
 ```{r ch3-original-11, eval=FALSE}
 x <- CRIME
@@ -508,10 +1431,50 @@ moran.plot2(CRIME,colqueen)
 # dev.off()
 ```
 
+::: r-output
 
-![译本图 3.3。按原书作图步骤绘制的标准化散点图。](fig/ch3-book/fig_3.3.jpg)
+::: r-output-title
+运行结果
+:::
 
-![译本图 3.4。用 moran.plot2 绘制的标准化散点图。](fig/ch3-book/fig_3.4.jpg)
+```text
+[1] -1.99387e-16
+
+[1] 1
+
+Call:
+lm(formula = wzx ~ zx)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-1.05382 -0.35426 -0.04416  0.26691  1.90221
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -0.01496    0.07765  -0.193    0.848
+zx           0.48577    0.07846   6.192 1.38e-07 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.5436 on 47 degrees of freedom
+Multiple R-squared:  0.4492,	Adjusted R-squared:  0.4375
+F-statistic: 38.34 on 1 and 47 DF,  p-value: 1.379e-07
+
+(Intercept)
+-0.01496451
+
+       zx
+0.4857709
+```
+
+:::
+
+![按回归系数绘制的标准化 Columbus CRIME 散点图](fig/ch3-results/ch3-original-11-1.svg){loading=lazy}
+
+![用 moran.plot2 绘制的标准化 Columbus CRIME 散点图](fig/ch3-results/ch3-original-11-2.svg){loading=lazy}
+
+**结果解读。** 标准化后的 CRIME 均值在舍入误差内等于 0，样本方差为 1。拟合斜率 0.4857709 与 3.3 的观测 $I$ 一致。回归摘要的 p 值来自普通最小二乘模型，空间自相关推断使用此前的 Moran 检验。
+
 
 ### POLICE 的变量与权重对照
 
@@ -557,10 +1520,52 @@ polU <- nb2listw(polgal, style = "U")
 moran.plot2(INC, polB)
 moran.plot2(INC, polU)
 moran.plot2(CRIME, polB)
+
+# 同时报告散点图斜率与按总权重修正后的 Moran 指数
+weights_by_style <- list(B = polB, W = polW, C = polC, U = polU)
+zinc <- as.numeric(scale(INC))
+vapply(weights_by_style, function(w) {
+  lag_inc <- lag.listw(w, zinc)
+  slope <- unname(coef(lm(lag_inc ~ zinc))[2])
+  I <- moran(zinc, w, n = length(zinc), S0 = Szero(w))$I
+  c(slope = slope, Moran_I = I)
+}, numeric(2))
 ```
 
+::: r-output
 
-![译本图 3.5。POLICE 数据中 INC 的标准化 Moran 散点图。](fig/ch3-book/fig_3.5.jpg)
+::: r-output-title
+运行结果
+:::
+
+```text
+                 B          W          C           U
+slope   0.46485629 0.09912832 0.09482143 0.001156359
+Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
+```
+
+:::
+
+![POLICE INC，Rook W 权重，标准化散点图](fig/ch3-results/ch3-original-12-1.svg){loading=lazy}
+
+![POLICE INC，Rook W 权重，原变量散点图](fig/ch3-results/ch3-original-12-2.svg){loading=lazy}
+
+![POLICE INC，标准化变量交给 moran.plot](fig/ch3-results/ch3-original-12-3.svg){loading=lazy}
+
+![POLICE INC，两种标准化绘图方法并排比较](fig/ch3-results/ch3-original-12-4.svg){loading=lazy}
+
+![POLICE 变量，Rook W 权重，标准化散点图](fig/ch3-results/ch3-original-12-5.svg){loading=lazy}
+
+![POLICE 变量，Rook W 权重，原变量散点图](fig/ch3-results/ch3-original-12-6.svg){loading=lazy}
+
+![POLICE INC，Rook B 权重](fig/ch3-results/ch3-original-12-7.svg){loading=lazy}
+
+![POLICE INC，Rook U 权重](fig/ch3-results/ch3-original-12-8.svg){loading=lazy}
+
+![POLICE CRIME，Rook B 权重](fig/ch3-results/ch3-original-12-9.svg){loading=lazy}
+
+**结果解读。** 对 INC，B、C、U 只对整个权重矩阵作统一缩放，斜率随比例变化，按 $n/S_0$ 修正后的 $I$ 都约为 0.09482。W 按各行独立缩放，本例的 $I$ 约为 0.09913。使用教材绘图函数时，非 W 编码图题中的数值应按斜率解释，只有 $S_0=n$ 时它等于全局 $I$。
+
 
 ### 项目数据的交互图
 
@@ -1569,8 +2574,8 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
 
 本章可从以下方面复核：
 
-1.  **权重对比表：**Columbus Queen 与 Rook 的链接数、平均邻居数、邻居数分布；
-2.  **检验结果表：**CRIME（Queen）在正态/随机化/置换三种方法下的 I、E(I)、方差、Z、p 值；
+1.  **权重对比表：**Columbus Queen 与 POLICE Rook 的链接数、平均邻居数、邻居数分布；
+2.  **检验结果表：**记录各方法的观测 I 和 p 值。解析检验另读 E(I)、方差和 Z，置换检验另读观测秩；
 3.  **POLICE 练习：**CRIME + Rook 的正态、随机化、999 次置换结果，并解释为何正态与随机化结论不同；
 4.  **两幅图：**Columbus 的 Moran 散点图（标注 I）和置换参考分布图（标注观测值）；
 5.  **300 字以内的方法说明：**说明 Moran\'s I 的含义、三种推断方式的区别，以及"空间相关不等于因果"。
@@ -1584,6 +2589,7 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
 <style>
 .r-output{border:1px solid #dbe4ec;border-radius:8px;margin:8px 0 20px;overflow:hidden;background:#fbfdff}
 .r-output-title{background:#eef5fb;color:#1b4f72;font-size:12.5px;font-weight:700;padding:6px 14px;border-bottom:1px solid #dbe4ec}
+.r-output details summary{padding:8px 14px;color:#1b4f72;cursor:pointer}
 .r-output pre{margin:0;background:#fbfdff;color:#1f2d3d;border-radius:0;padding:12px 16px;font-size:12.5px;line-height:1.5;white-space:pre;overflow-x:auto}
 .interactive-panel{border:1px solid #d6e2ec;border-radius:12px;padding:16px;margin:22px 0;background:#f8fbfd}
 .ip-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px;font-size:14px}
