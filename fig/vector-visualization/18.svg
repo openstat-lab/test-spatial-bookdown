@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="568.91pt" height="367.25125pt" viewBox="0 0 568.91 367.25125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-23T14:07:03.427098</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 367.25125 
+L 568.91 367.25125 
+L 568.91 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 39.55 328.55125 
+L 561.71 328.55125 
+L 561.71 23.34 
+L 39.55 23.34 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 63.284545 328.55125 
+L 122.620909 328.55125 
+L 122.620909 306.191451 
+L 63.284545 306.191451 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 122.620909 328.55125 
+L 181.957273 328.55125 
+L 181.957273 205.572358 
+L 122.620909 205.572358 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 181.957273 328.55125 
+L 241.293636 328.55125 
+L 241.293636 37.873869 
+L 181.957273 37.873869 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 241.293636 328.55125 
+L 300.63 328.55125 
+L 300.63 60.233668 
+L 241.293636 60.233668 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 300.63 328.55125 
+L 359.966364 328.55125 
+L 359.966364 250.291955 
+L 300.63 250.291955 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 359.966364 328.55125 
+L 419.302727 328.55125 
+L 419.302727 261.471854 
+L 359.966364 261.471854 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 419.302727 328.55125 
+L 478.639091 328.55125 
+L 478.639091 272.651754 
+L 419.302727 272.651754 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 478.639091 328.55125 
+L 537.975455 328.55125 
+L 537.975455 317.371351 
+L 478.639091 317.371351 
+z
+" clip-path="url(#padadd58f43)" style="fill: #73a9ce; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m824d95e7f6" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m824d95e7f6" x="77.014582" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="77.014582" y="343.510625" transform="rotate(-0 77.014582 343.510625)">5000</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m824d95e7f6" x="160.734319" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="160.734319" y="343.510625" transform="rotate(-0 160.734319 343.510625)">6000</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m824d95e7f6" x="244.454056" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="244.454056" y="343.510625" transform="rotate(-0 244.454056 343.510625)">7000</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m824d95e7f6" x="328.173793" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="328.173793" y="343.510625" transform="rotate(-0 328.173793 343.510625)">8000</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m824d95e7f6" x="411.893531" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="411.893531" y="343.510625" transform="rotate(-0 411.893531 343.510625)">9000</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m824d95e7f6" x="495.613268" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="495.613268" y="343.510625" transform="rotate(-0 495.613268 343.510625)">10000</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="300.63" y="357.760625" transform="rotate(-0 300.63 357.760625)">INC</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <defs>
+       <path id="m308b980cb7" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m308b980cb7" x="39.55" y="328.55125" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: end" x="32.55" y="332.530937" transform="rotate(-0 32.55 332.530937)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m308b980cb7" x="39.55" y="272.651754" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: end" x="32.55" y="276.631441" transform="rotate(-0 32.55 276.631441)">5</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m308b980cb7" x="39.55" y="216.752257" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: end" x="32.55" y="220.731945" transform="rotate(-0 32.55 220.731945)">10</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m308b980cb7" x="39.55" y="160.852761" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: end" x="32.55" y="164.832448" transform="rotate(-0 32.55 164.832448)">15</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m308b980cb7" x="39.55" y="104.953265" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: end" x="32.55" y="108.932952" transform="rotate(-0 32.55 108.932952)">20</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m308b980cb7" x="39.55" y="49.053768" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: end" x="32.55" y="53.033456" transform="rotate(-0 32.55 53.033456)">25</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 10px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="15.159375" y="175.945625" transform="rotate(-90 15.159375 175.945625)">Count</text>
+    </g>
+   </g>
+   <g id="patch_11">
+    <path d="M 39.55 328.55125 
+L 39.55 23.34 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 39.55 328.55125 
+L 561.71 328.55125 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 12px; font-family: 'Noto Sans CJK JP'; text-anchor: middle" x="300.63" y="17.34" transform="rotate(-0 300.63 17.34)">直方图 · R/Python 可复现矢量统计图</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="padadd58f43">
+   <rect x="39.55" y="23.34" width="522.16" height="305.21125"/>
+  </clipPath>
+ </defs>
+</svg>

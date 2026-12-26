@@ -1,362 +1,661 @@
 # 导入空间数据与构建空间权重 {#data-weights}
 
-> 本章采用用户提供的 Columbus 与 POLICE Shapefile，先在 GeoDa 操作，再在 R 中复现。完整操作步骤与图表见发布网页 `docs/02-spatial-data-weights.html`。
+地图中的每个街区或县既有几何，也有统计属性。数据导入解决“这一行对应哪里”，空间权重进一步定义“这个地区与哪些地区相邻”。
 
-## 学习目标与实验准备 {#sec-2-1}
+## 空间文件与统计表 {#sec-2-1}
 
-## 认识 Columbus 与 POLICE 数据 {#sec-2-2}
+### Shapefile 的组成 {#sec-2-2}
 
-Columbus 有 49 个空间单元，POLICE 有 82 个空间单元。请勿混用两组权重。
+| 文件 | 内容 |
+|:--|:--|
+| `.shp` | 点坐标、线段或多边形边界等几何 |
+| `.shx` | 几何记录的索引 |
+| `.dbf` | 与几何记录按顺序对应的属性表 |
+| `.prj` | 坐标参考系声明 |
 
-## 实验一：GeoDa 导入 Shapefile {#sec-2-3}
+同名文件放在同一目录。在 GeoDa 中通过 **File → Open** 打开 `.shp`，随后打开属性表。项目里的 Columbus 含 49 个街区，POLICE 含 82 个县，两者均为面图层。
 
-## 实验二：查看属性表与 ID {#sec-2-4}
+### 几何视图与坐标参考系 {#sec-2-3}
 
-```{r ch2-read, eval=FALSE}
+下图直接从 `police.shp` 绘出 82 个县的边界，只标示经纬度和范围。配套 `.prj` 声明 WGS 84，横轴为西经，纵轴为北纬。Columbus 虽带有同名坐标系声明，其原始坐标范围与美国俄亥俄州哥伦布市的位置不符。使用该数据讲解拓扑邻接时可保留原始几何，地理定位和物理距离须等坐标来源核实后再解释。属性列 `X` 和 `Y` 也需依据其来源说明解释。
+
+![POLICE 原始 Shapefile 的几何视图](fig/data-views/police-map.svg)
+
+### Excel 表格视图与 CSV 字段 {#sec-2-4}
+
+下图以电子表格样式打开 `police.csv`，展示原始记录中的字段子集。CSV 首行为字段名，其后的每行对应一个县。 `FIPS` 标识县，`NAME` 为县名，`STATE_NAME` 为州名，`POP` 为人口，`CRIME` 为数据中的犯罪指标。项目材料未给出 `CRIME` 的明确单位，分析中使用字段名标识该变量。
+
+![POLICE CSV 的电子表格视图](fig/data-views/police-sheet.svg)
+
+可下载由真实数据导出的 [POLICE Excel 工作簿](data/police.xlsx)。也可以用 Excel 的 **数据 → 自文本/CSV** 打开 [POLICE 表](data/police.csv) 或 [Columbus 表](data/columbus.csv)，将 `FIPS`、`STATE_FIPS` 和 `CNTY_FIPS` 按文本导入，以保留 `003` 等前导零。
+
+### 点 Shapefile 的基本属性 {#point-shapefile}
+
+点几何由一对坐标表示。点图层的属性表仍是一行一个观测，通常含唯一标识和业务字段。下面从真实的 POLICE 县界为每个县提取一个边界顶点作为点记录，沿用原县的 `FIPS` 与 `NAME`。图中 `lon` 和 `lat` 是从点几何展开的列。这个取点规则适合说明数据结构，分析县域距离时应根据问题选择代表点。
+
+![从真实县界提取的点记录](fig/data-views/police-points.svg)
+
+## 用唯一标识连接几何与属性 {#sec-2-5}
+
+### 连接键与基数
+
+POLICE 用 `FIPS` 对 `FIPS`，例如县界属性表中的 `28003` 与 CSV 中 `28003` 对应同一县 Alcorn。Columbus 用 `POLYID` 对 `POLYID`，例如 `1` 对应同一街区。保留左侧图层的几何顺序，将右侧所需字段按键补齐。连接前检查两侧键的唯一性和缺失情况，连接后检查未匹配数与总行数。
+
+### 连接前的检查
+
+项目附带的县界文件已经含有统计列。为看清连接过程，可从该文件另存一份只保留几何和 `FIPS` 的副本，再把外部 CSV 的统计列连接到副本中。若直接用项目原文件演示，应为新导入的同名列另起字段名。
+
+## POLICE 空间图层的属性连接 {#police-merge-gallery}
+
+以 POLICE 县域数据为例，将 CSV 中的统计变量按 FIPS 补充到边界图层。图解依次说明数据准备、属性连接和结果核对，图中的菜单和字段可在 GeoDa 中对照查看。
+
+### 边界图层与属性数据的准备 {#police-join-inputs}
+
+边界文件提供县域几何及其原有属性，外部 CSV 提供待补充的统计列。先确认两份数据的观测单元都是县，载入边界后再检查地图与表格。
+
+1. <span id="步骤-1准备空间边界与属性数据"></span>**边界文件与属性数据的准备**
+
+   将同名的 SHP、SHX、DBF、PRJ 放在同一目录，并确认外部 CSV 的位置。
+
+   ![GeoDa 原始截图](fig/original-workflow/01.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/01-files.svg){loading=lazy}
+
+2. <span id="步骤-2连接空间边界文件"></span>**边界数据源的选择**
+
+   在 GeoDa 的数据源窗口选择县界 Shapefile。
+
+   ![GeoDa 原始截图](fig/original-workflow/02.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/02-connect.svg){loading=lazy}
+
+3. <span id="步骤-3确认导入-shapefile"></span>**空间图层的导入与核对**
+
+   打开图层后核对县界是否完整，属性表是否有 82 行。
+
+   ![GeoDa 原始截图](fig/original-workflow/03.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/03-open.svg){loading=lazy}
+
+<span id="workflow-original-vector"></span>
+
+### 基于 FIPS 的属性连接 {#police-join-key}
+
+连接以县域标识为依据。两侧的 FIPS 应具有一致的编码格式，且在各自表内唯一。选取外部统计列后，按键将其添加到对应县的记录。
+
+1. <span id="步骤-4从属性表启动合并"></span>**属性表的合并入口**
+
+   打开属性表，由 Merge 进入合并对话框。
+
+   ![GeoDa 原始截图](fig/original-workflow/04.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/04-merge-menu.svg){loading=lazy}
+
+2. <span id="步骤-5选择外部-csv"></span>**外部 CSV 数据源的选择**
+
+   选中提供统计属性的外部 CSV。
+
+   ![GeoDa 原始截图](fig/original-workflow/05.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/05-csv-source.svg){loading=lazy}
+
+3. <span id="步骤-6检查-csv-字段类型"></span>**CSV 字段类型的识别**
+
+   检查 CSV 字段类型，县域代码按文本读入以保留前导零。
+
+   ![GeoDa 原始截图](fig/original-workflow/06.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/06-csv-config.svg){loading=lazy}
+
+4. <span id="步骤-7配置按关键值合并"></span>**连接键的设置与匹配**
+
+   按关键值匹配。当前图层和输入表都选择 FIPS，两侧键在各自表中应唯一。
+
+   ![GeoDa 原始截图](fig/original-workflow/07.png){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/07-keys.svg){loading=lazy}
+
+5. <span id="步骤-8选择需要导入的变量"></span>**待合并属性字段的选取**
+
+   只选择所需的统计列，避免重复引入已有字段。
+
+   ![GeoDa 原始截图](fig/original-workflow/08.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/08-fields.svg){loading=lazy}
+
+### 合并结果的核对与导出 {#police-join-output}
+
+结果应保留 82 个县及其几何。抽查连接键与属性值后，根据用途保存空间图层或导出统计表。
+
+1. <span id="步骤-9检查合并后的属性表"></span>**合并结果的核对**
+
+   核对总行数及未匹配记录，抽查 Alcorn（28003）的 POP 是否为 32500。
+
+   ![GeoDa 原始截图](fig/original-workflow/09.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/09-merged.svg){loading=lazy}
+
+2. <span id="步骤-10保存合并结果"></span>**合并图层的保存**
+
+   另存包含已合并字段的空间数据集，关闭后重新打开核对。
+
+   ![GeoDa 原始截图](fig/original-workflow/10.webp){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/10-save.svg){loading=lazy}
+
+3. <span id="步骤-11导出空间与统计格式"></span>**空间数据与属性表的导出**
+
+   空间文件保留几何与属性。CSV 可单独用于统计软件，导出时保留连接键。
+
+   ![GeoDa 原始截图](fig/original-workflow/11.png){loading=lazy}
+
+   ![SVG 教学示意](fig/workflow/11-formats.svg){loading=lazy}
+
+### 在 R 中核对连接
+
+```{r join-police, eval=FALSE}
 library(sf)
-col <- st_read("data/columbus.shp", quiet=TRUE)
-pol <- st_read("data/police.shp", quiet=TRUE)
-stopifnot(nrow(col)==49,nrow(pol)==82)
+pol <- st_read("data/police.shp", quiet = TRUE)
+csv <- read.csv("data/police.csv", colClasses = c(FIPS = "character"))
+key <- as.character(pol$FIPS)
+stopifnot(!anyNA(key), !anyNA(csv$FIPS),
+          !anyDuplicated(key), !anyDuplicated(csv$FIPS),
+          setequal(key, csv$FIPS))
+boundary <- pol["FIPS"]
+index <- match(key, csv$FIPS)
+boundary$POP <- csv$POP[index]
+boundary$CRIME <- csv$CRIME[index]
+boundary$INC <- csv$INC[index]
+stopifnot(nrow(boundary) == 82, identical(sf::st_geometry(boundary), sf::st_geometry(pol)))
+# 可将结果另存为完整图层：st_write(boundary, "data/police_joined.shp")
 ```
 
-## 实验三：制作犯罪率专题地图 {#sec-2-5}
+## 合并后的 Shapefile 与分析变量 {#datasets-columbus-police}
 
-## 实验四：创建 Queen 与 Rook 权重 {#sec-2-6}
+### 完整图层的几何与统计属性
 
-```{r ch2-weights, eval=FALSE}
+完成属性连接并保存后，重新打开输出的 Shapefile。此时地图显示县域几何，配套 DBF 中每个县对应一条记录，包含 ID 和已并入的统计变量。教学数据目录中的 POLICE 和 Columbus 是已整理的完整分析图层。前面将 POLICE 边界视为几何与 ID 的输入，外部 CSV 则作为待连接的数据源。
+
+| 数据 | 空间单元 | 标识 | 常用变量 |
+|:--|:--|:--|:--|
+| Columbus | 49 个街区 | POLYID | CRIME、INC、HOVAL |
+| POLICE | 82 个县 | FIPS 或 FIPSNO | CRIME、POLICE、INC、POP |
+
+Columbus 适合观察街区邻接与后续的 Moran 指数。POLICE 用于县域属性合并以及距离型权重。两套数据的观测单元和键不同，各自构造权重。原项目示例用 POLICE 的 `FIPS` 合并 CSV，用 `FIPSNO` 标识部分权重结果。读入权重时应沿用导出时选择的字段，并检查其值与排序。
+
+![Columbus 的 49 个街区边界](fig/columbus-boundaries.svg)
+
+合并后的 POLICE 图层可同时查看 Alcorn 县的面边界和下表中的记录。三个统计变量来自按 FIPS 匹配的同一行 CSV。
+
+| FIPS | NAME | POP | CRIME | INC |
+|:--|:--|--:|--:|--:|
+| 28003 | Alcorn | 32500 | 43 | 8206 |
+
+### 导入与属性检查
+
+在 GeoDa 的 **File → Open** 分别打开 `columbus.shp` 和 `police.shp`，观察地图和属性表的记录数，并检查空几何、重复 ID、缺失 ID 以及数值列的类型。下面复现原网页的读入检查。
+
+```{r ch2-data-check, eval=FALSE}
+library(sf)
+col <- st_read("data/columbus.shp", quiet = TRUE)
+pol <- st_read("data/police.shp", quiet = TRUE)
+stopifnot(nrow(col) == 49, nrow(pol) == 82,
+          !any(st_is_empty(col)), !any(st_is_empty(pol)),
+          !anyNA(col$POLYID), !anyDuplicated(col$POLYID),
+          !anyNA(pol$FIPSNO), !anyDuplicated(pol$FIPSNO))
+fields <- st_drop_geometry(col)[c("CRIME", "INC", "HOVAL")]
+stopifnot(all(vapply(fields, is.numeric, logical(1))))
+summary(fields)
+```
+
+| Columbus 指标 | 最小值 | 中位数 | 平均值 | 最大值 |
+|:--|--:|--:|--:|--:|
+| CRIME | 0.1783 | 34.0008 | 35.1288 | 68.8920 |
+| INC | 4.477 | 13.380 | 14.375 | 31.070 |
+| HOVAL | 17.90 | 33.50 | 38.44 | 96.40 |
+
+### 从完整图层到空间权重
+
+以下动画使用已整理的 Columbus 图层，预览从打开图层到核对权重的后续流程。
+
+<section id="operation-path" class="operation-path" aria-label="操作路径">
+
+**操作路径**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开 Shapefile">
+
+<p class="path-frame-title">打开 Shapefile</p>
+
+在 GeoDa 选 **File → Open**，打开 `data/columbus.shp`。地图显示 49 个街区的边界。
+
+![](fig/workflow/columbus-boundaries.svg){alt="Columbus 的 49 个街区边界"}
+
+</section>
+
+<section class="path-frame" data-step="查看属性表">
+
+<p class="path-frame-title">查看属性表</p>
+
+打开 **Table**，以 `POLYID` 识别街区。选中一行可在地图上定位相同街区。下表摘取 Columbus 原始文件的前三行。
+
+| POLYID | CRIME | INC |
+|--:|--:|--:|
+| 1 | 15.726 | 19.531 |
+| 2 | 18.802 | 21.232 |
+| 3 | 30.627 | 15.956 |
+
+</section>
+
+<section class="path-frame" data-step="绘制 CRIME 地图">
+
+<p class="path-frame-title">绘制 CRIME 地图</p>
+
+在 **Map** 中选择分位数等分级方式，再选择 `CRIME`。对照图例读出不同颜色所代表的数值区间。
+
+![](fig/columbus-crime.svg){alt="Columbus 的 CRIME 分级地图"}
+
+</section>
+
+<section class="path-frame" data-step="创建 GAL/GWT">
+
+<p class="path-frame-title">创建 GAL/GWT</p>
+
+进入 **Weights Manager → Create**。为 Columbus 选择 `POLYID`，以 Queen 或 Rook 创建邻接权重并保存为 GAL。距离型权重可保存为 GWT。
+
+<div class="path-weight-rules">
+<span><b>Queen</b>　共边或共点</span>
+<span><b>Rook</b>　共边</span>
+<span><b>k 近邻</b>　最近的 k 个单元</span>
+</div>
+
+</section>
+
+<section class="path-frame" data-step="用 R 复现">
+
+<p class="path-frame-title">用 R 复现</p>
+
+在 R 中读取相同边界，按相同 ID 和邻接规则生成邻居表。此处沿用正文中按原始平面几何处理 Columbus 的做法。
+
+~~~r
+col <- sf::st_read("data/columbus.shp", quiet = TRUE)
+queen <- spdep::poly2nb(sf::st_set_crs(col, NA), queen = TRUE,
+                       row.names = as.character(col$POLYID))
+~~~
+
+</section>
+
+<section class="path-frame" data-step="核对权重">
+
+<p class="path-frame-title">核对权重</p>
+
+逐项比较 GeoDa 与 R 的地区 ID、邻居数及邻接关系。如果结果不同，检查是否选用了同一种邻接规则和容差设置。
+
+| Columbus Queen 参考项 | 结果 |
+|:--|--:|
+| 街区数 | 49 |
+| 每个街区的邻居数 | 2–10 |
+| 有方向的邻接对 | 236 |
+
+</section>
+
+</div>
+
+</section>
+
+## 空间权重的定义与构造 {#sec-2-6}
+
+### 邻接规则：Queen 与 Rook
+
+设 $b_{ij}$ 表示地区 $i$ 是否把 $j$ 视为邻居。二元邻接下，相邻为 1，其余为 0，自身项 $b_{ii}=0$。Queen 接受共享边或共享顶点。Rook 要求共享边，因而只有角点接触的一对地区属于 Queen 邻居。数值边界的缝隙、重复顶点与几何有效性都会影响软件判定。
+
+下图用 POLICE 数据中的同一个县（`FIPSNO = 28101`）对照两种规则。深绿色为所选县，白色为其邻县。GeoDa 状态栏显示，该县在一阶 Queen 权重下有 8 个邻县，在一阶 Rook 权重下有 4 个邻县。这个例子里，Queen 将另外 4 个仅在角点接触的县也纳入邻居。
+
+![GeoDa 连通性地图中的 Queen 邻接。所选县 28101 有 8 个邻县。](fig/weights/police-queen-geoda.png){loading=lazy}
+
+![GeoDa 连通性地图中的 Rook 邻接。所选县 28101 有 4 个邻县。](fig/weights/police-rook-geoda.png){loading=lazy}
+
+### 距离规则：阈值与最近邻 {#sec-2-7}
+
+距离阈值法将给定距离内的单元视为邻居，可能产生没有邻居的单元。$k$ 近邻法为每个单元选取最近的 $k$ 个单元，关系可能具有方向性。对 POLICE 可以先转换到适用于美国本土的投影，再以县的几何质心计算平面距离。
+
+### GeoDa 与 R 的权重表示 {#sec-2-8}
+
+在 GeoDa 的 **Weights Manager → Create** 选择唯一 ID 与邻居规则。共享边界权重通常保存为 GAL，距离型权重可以保存为 GWT。R 中 `nb` 存邻居索引，`listw` 附带数值权重。行标准化令非空行的权重和为 1：
+
+$$w_{ij}=\frac{b_{ij}}{\sum_j b_{ij}}.$$
+
+```{r spatial-weights, eval=FALSE}
+library(sf)
 library(spdep)
-nb_q <- poly2nb(col,queen=TRUE,row.names=as.character(col$POLYID))
-nb_r <- poly2nb(col,queen=FALSE,row.names=as.character(col$POLYID))
-summary(nb_q)
-summary(nb_r)
+col <- st_read("data/columbus.shp", quiet = TRUE)
+# 按原始平面几何判定相邻，保留原始数据文件及坐标声明。
+col_planar <- st_set_crs(col, NA)
+ids <- as.character(col$POLYID)
+queen <- poly2nb(col_planar, queen = TRUE, row.names = ids)
+rook <- poly2nb(col_planar, queen = FALSE, row.names = ids)
+wq <- nb2listw(queen, style = "W")
+pol <- st_read("data/police.shp", quiet = TRUE)
+xy <- st_coordinates(st_centroid(st_geometry(st_transform(pol, 5070))))
+knn5 <- knn2nb(knearneigh(xy, k = 5), row.names = as.character(pol$FIPS))
 ```
 
-## 实验五：创建 5 近邻权重 {#sec-2-7}
+### Columbus 邻接与 POLICE 五近邻的结果
 
-```{r ch2-knn, eval=FALSE}
-pol_m <- st_transform(pol,5070)
-xy <- st_coordinates(st_centroid(st_geometry(pol_m)))
-nb5 <- knn2nb(knearneigh(xy,k=5),row.names=as.character(pol$FIPSNO))
+在 GeoDa 为 Columbus 分别建立一阶 Queen、Rook，保存为 `columbus-queen.gal` 和 `columbus-rook.gal`，在 **Connectivity Histogram** 查看邻居数。为 POLICE 选择 **K Nearest Neighbors**，设 $k=5$，按原示例使用 `FIPSNO` 保存为 `police-5nn.gwt`。跨软件复现时，还要统一距离定义、投影、代表点与边界容差。
+
+| 权重 | 地区数 | 有方向的链接数 | 邻居数范围 | 平均邻居数 |
+|:--|--:|--:|:--|--:|
+| Columbus Queen | 49 | 236 | 2–10 | 4.8163 |
+| Columbus Rook | 49 | 200 | 2–9 | 4.0816 |
+| POLICE 5NN（EPSG:5070） | 82 | 410 | 5 | 5 |
+
+236 与 200 都按有方向链接计数。一对互为邻居的街区贡献两条。POLICE 5NN 每个县固定选 5 个邻居，原网页的结果为非对称；分别比较规则下的邻居集合，比只比较链接总数更有解释力。
+
+```{r ch2-compare-counts, eval=FALSE}
+table(card(queen))
+table(card(rook))
+stopifnot(all(card(knn5) == 5))
+is.symmetric.nb(knn5)
 ```
 
-## 实验六：R 读取与复现空间权重 {#sec-2-8}
+### 读取 GeoDa 权重并按 ID 对齐
 
-## 实验七：检查权重与数据是否匹配 {#sec-2-9}
+下面的示例读取 GeoDa 导出的 GAL。导出文件由读者通过 GeoDa 创建，项目数据目录提供的是构造权重用的原始数据。使用 R 复现的 `queen` 时，也可直接从核对邻居数开始。
 
-## GeoDa 与 R 结果对照 {#sec-2-10}
+```{r ch2-read-gal, eval=FALSE}
+f <- "data/columbus-queen.gal"
+stopifnot(file.exists(f))
+nb_geoda <- read.gal(f)
+gal_ids <- attr(nb_geoda, "region.id")
+ids <- as.character(col$POLYID)
+stopifnot(!anyDuplicated(gal_ids), setequal(gal_ids, ids))
+col_gal <- col[match(gal_ids, ids), ]
+stopifnot(identical(as.character(col_gal$POLYID), gal_ids))
+which(card(nb_geoda) == 0)
+w_gal <- nb2listw(nb_geoda, style = "W")
+summary(w_gal)
+```
 
-## 常见报错与排查 {#sec-2-11}
+上例按 GAL 的 ID 顺序排列属性数据。Columbus 的 Queen 参考结果没有孤岛，行标准化后 $S_0$ 为 49。若其他图层存在孤岛，应先决定分析中如何处理；采用零空间滞后约定时，构造权重和后续检验应使用一致的设置。
 
-## 实验作业与验收 {#sec-2-12}
+## 权重检查与专题地图 {#sec-2-9}
 
-提交 SVG 地图、权重文件、R 脚本及简短方法解释。
+### ID 顺序、孤岛与对称性
 
+使用权重前，核对地区数、ID 集合和顺序、邻居数、孤岛以及是否要求对称。对同一组数据重新排序后，权重中的 ID 也必须与变量顺序重新对齐。行标准化矩阵即使源于对称的二元邻接，也可能因邻居数不同而不对称。
 
+### 犯罪指标的分级展示 {#sec-2-10}
+
+在 GeoDa 的 Map 菜单选择分位数等分级方式并选取 `CRIME`。图例给出颜色与数值区间的对应关系。观察到成片颜色相近时，可据此提出空间关联问题，再用第三章的统计量考察。图示沿用原项目以 Columbus 数据绘制的分级地图。
+
+![Columbus 的 CRIME 专题地图](fig/columbus-crime.svg)
+
+![POLICE 的 CRIME 专题地图](fig/police-crime.svg){loading=lazy}
+
+Columbus 与 POLICE 可分别绘制五类地图、比较各自的空间分布。两图各自分级时，同一颜色未必代表相同数值区间。需要跨图比较数值时，应先确认变量单位一致并固定分类断点。
+
+```{r ch2-map-svg, eval=FALSE}
+dir.create("fig", showWarnings = FALSE)
+svg("fig/columbus-crime-r.svg", width = 8, height = 6)
+plot(col["CRIME"], breaks = "quantile", nbreaks = 5, main = "Columbus CRIME")
+dev.off()
+```
+
+### GeoDa 与 R 的结果对照
+
+| 核对项目 | GeoDa | R |
+|:--|:--|:--|
+| 空间单元数量 | 属性表行数 | `nrow()` |
+| Queen / Rook | Weights Manager 的邻接选项 | `poly2nb()` |
+| 邻居数分布 | Connectivity Histogram | `table(card(queen))` |
+| 5 近邻 | K Nearest Neighbors | `knearneigh()` |
+| 行标准化 | 分析采用的权重配置 | `nb2listw(style = "W")` |
+
+结果不一致时，先按地区 ID 对照每个地区的邻居 ID，再判断差异来自邻接规则、排序还是容差。
+
+### 常见问题与排查
+
+| 现象 | 检查方法 |
+|:--|:--|
+| 找不到数据源 | 从项目根目录核对相对路径，使用 `file.exists()` 检查。 |
+| 没有几何列或只显示表格 | 重新打开 `.shp` 并检查同名配套文件。 |
+| 地图为空或图层位置异常 | 核对空几何、有效性以及坐标声明和范围。 |
+| 权重行数相同但结果异常 | 按唯一 ID 核对数据和权重的顺序，并检查是否使用不同数据子集。 |
+| 5NN 不对称 | 检查被选为近邻的一方是否也选回原地区；仅在方法要求时对称化。 |
 
 ## 完整数据的可视化展示：GeoDa 原图与 SVG 对照 {#visualization-original-vector}
 
-原始截图保留软件界面和参数设置，SVG 由数据重新绘制用于教学和出版。请勿将重绘图视为 GeoDa 的完全相同输出。
+POLICE 属性合并后，可分别观察单变量分布、多变量关联和条件分组。原始截图记录 GeoDa 的设置与结果，SVG 用同一套数据重新绘制统计关系。条件地图一节的 SVG 表示分组统计，地理分面以 GeoDa 原图为准。
 
 ### 平行坐标图
 
 POLICE、INC、CRIME 标准化后观察各县差异。
 
-**原图 01**
+![原图 01](fig/original-visualization/01.webp){loading=lazy}
 
-![](docs/fig/original-visualization/01.webp)
+![SVG 重绘 01](fig/vector-visualization/01.svg){loading=lazy}
 
-**SVG 重绘 01**
+![原图 02](fig/original-visualization/02.webp){loading=lazy}
 
-![](docs/fig/vector-visualization/01.svg)
-
-**原图 02**
-
-![](docs/fig/original-visualization/02.webp)
-
-**SVG 重绘 02**
-
-![](docs/fig/vector-visualization/02.svg)
+![SVG 重绘 02](fig/vector-visualization/02.svg){loading=lazy}
 
 ### 气泡图
 
 INC × CRIME，气泡大小由 AREA 表示。
 
-**原图 03**
+![原图 03](fig/original-visualization/03.webp){loading=lazy}
 
-![](docs/fig/original-visualization/03.webp)
+![SVG 重绘 03](fig/vector-visualization/03.svg){loading=lazy}
 
-**SVG 重绘 03**
+![原图 04](fig/original-visualization/04.webp){loading=lazy}
 
-![](docs/fig/vector-visualization/03.svg)
-
-**原图 04**
-
-![](docs/fig/original-visualization/04.webp)
-
-**SVG 重绘 04**
-
-![](docs/fig/vector-visualization/04.svg)
+![SVG 重绘 04](fig/vector-visualization/04.svg){loading=lazy}
 
 ### 三维散点图
 
 INC、POLICE 与 CRIME 的三维关系。
 
-**原图 05**
+![原图 05](fig/original-visualization/05.webp){loading=lazy}
 
-![](docs/fig/original-visualization/05.webp)
+![SVG 重绘 05](fig/vector-visualization/05.svg){loading=lazy}
 
-**SVG 重绘 05**
+![原图 06](fig/original-visualization/06.webp){loading=lazy}
 
-![](docs/fig/vector-visualization/05.svg)
-
-**原图 06**
-
-![](docs/fig/original-visualization/06.webp)
-
-**SVG 重绘 06**
-
-![](docs/fig/vector-visualization/06.svg)
+![SVG 重绘 06](fig/vector-visualization/06.svg){loading=lazy}
 
 ### 散点图
 
 INC 与 CRIME 的线性关系。
 
-**原图 07**
+![原图 07](fig/original-visualization/07.webp){loading=lazy}
 
-![](docs/fig/original-visualization/07.webp)
+![SVG 重绘 07](fig/vector-visualization/07.svg){loading=lazy}
 
-**SVG 重绘 07**
+![原图 08](fig/original-visualization/08.webp){loading=lazy}
 
-![](docs/fig/vector-visualization/07.svg)
-
-**原图 08**
-
-![](docs/fig/original-visualization/08.webp)
-
-**SVG 重绘 08**
-
-![](docs/fig/vector-visualization/08.svg)
+![SVG 重绘 08](fig/vector-visualization/08.svg){loading=lazy}
 
 ### 散点图矩阵
 
 POLICE、POP、TAX、INC、UNEMP 的成对关系。
 
-**原图 09**
+![原图 09](fig/original-visualization/09.webp){loading=lazy}
 
-![](docs/fig/original-visualization/09.webp)
-
-**SVG 重绘 09**
-
-![](docs/fig/vector-visualization/09.svg)
+![SVG 重绘 09](fig/vector-visualization/09.svg){loading=lazy}
 
 ### 条件地图
 
 按 INC 与 POLICE 分组观察 CRIME 分布（示意分面统计）。
 
-**原图 10**
+![原图 10](fig/original-visualization/10.webp){loading=lazy}
 
-![](docs/fig/original-visualization/10.webp)
+![SVG 重绘 10](fig/vector-visualization/10.svg){loading=lazy}
 
-**SVG 重绘 10**
+![原图 11](fig/original-visualization/11.webp){loading=lazy}
 
-![](docs/fig/vector-visualization/10.svg)
-
-**原图 11**
-
-![](docs/fig/original-visualization/11.webp)
-
-**SVG 重绘 11**
-
-![](docs/fig/vector-visualization/11.svg)
+![SVG 重绘 11](fig/vector-visualization/11.svg){loading=lazy}
 
 ### 条件散点图
 
 按 INC 和 POLICE 三分位分组观察 UNEMP 与 TAX。
 
-**原图 12**
+![原图 12](fig/original-visualization/12.webp){loading=lazy}
 
-![](docs/fig/original-visualization/12.webp)
-
-**SVG 重绘 12**
-
-![](docs/fig/vector-visualization/12.svg)
+![SVG 重绘 12](fig/vector-visualization/12.svg){loading=lazy}
 
 ### 条件箱线图
 
 按 INC 和 POLICE 分组比较 UNEMP。
 
-**原图 13**
+![原图 13](fig/original-visualization/13.webp){loading=lazy}
 
-![](docs/fig/original-visualization/13.webp)
-
-**SVG 重绘 13**
-
-![](docs/fig/vector-visualization/13.svg)
+![SVG 重绘 13](fig/vector-visualization/13.svg){loading=lazy}
 
 ### 条件直方图
 
 按 INC 和 POLICE 分组比较 UNEMP。
 
-**原图 14**
+![原图 14](fig/original-visualization/14.webp){loading=lazy}
 
-![](docs/fig/original-visualization/14.webp)
-
-**SVG 重绘 14**
-
-![](docs/fig/vector-visualization/14.svg)
+![SVG 重绘 14](fig/vector-visualization/14.svg){loading=lazy}
 
 ### 箱线图
 
 INC 的分布与离群值。
 
-**原图 15**
+![原图 15](fig/original-visualization/15.webp){loading=lazy}
 
-![](docs/fig/original-visualization/15.webp)
+![SVG 重绘 15](fig/vector-visualization/15.svg){loading=lazy}
 
-**SVG 重绘 15**
+![原图 16](fig/original-visualization/16.webp){loading=lazy}
 
-![](docs/fig/vector-visualization/15.svg)
-
-**原图 16**
-
-![](docs/fig/original-visualization/16.webp)
-
-**SVG 重绘 16**
-
-![](docs/fig/vector-visualization/16.svg)
+![SVG 重绘 16](fig/vector-visualization/16.svg){loading=lazy}
 
 ### 直方图
 
 INC 的频数分布。
 
-**原图 17**
-
-![](docs/fig/original-visualization/17.webp)
-
-**SVG 重绘 17**
-
-![](docs/fig/vector-visualization/17.svg)
-
-**原图 18**
-
-![](docs/fig/original-visualization/18.webp)
-
-**SVG 重绘 18**
-
-![](docs/fig/vector-visualization/18.svg)
-
-
-
-## 空间数据获取与属性合并：原图 + SVG 对照 {#workflow-original-vector}
-
-以下 11 步保留 GeoDa 实际操作截图与对应矢量教学示意图。原图用于核对菜单、按钮和变量；SVG 用于高清讲义排版。
-
-### 步骤 1：准备空间边界与属性数据
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/01.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/01-files.svg)
-
-### 步骤 2：连接空间边界文件
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/02.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/02-connect.svg)
-
-### 步骤 3：确认导入 Shapefile
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/03.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/03-open.svg)
-
-### 步骤 4：从属性表启动合并
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/04.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/04-merge-menu.svg)
-
-### 步骤 5：选择外部 CSV
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/05.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/05-csv-source.svg)
-
-### 步骤 6：检查 CSV 字段类型
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/06.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/06-csv-config.svg)
-
-### 步骤 7：配置按关键值合并
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/07.png)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/07-keys.svg)
-
-### 步骤 8：选择需要导入的变量
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/08.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/08-fields.svg)
-
-### 步骤 9：检查合并后的属性表
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/09.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/09-merged.svg)
-
-### 步骤 10：保存合并结果
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/10.webp)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/10-save.svg)
-
-### 步骤 11：导出空间与统计格式
-
-**GeoDa 原始截图**
-
-![](docs/fig/original-workflow/11.png)
-
-**SVG 教学示意**
-
-![](docs/fig/workflow/11-formats.svg)
+![原图 17](fig/original-visualization/17.webp){loading=lazy}
+
+![SVG 重绘 17](fig/vector-visualization/17.svg){loading=lazy}
+
+![原图 18](fig/original-visualization/18.webp){loading=lazy}
+
+![SVG 重绘 18](fig/vector-visualization/18.svg){loading=lazy}
+
+## 本章小结
+
+几何描述观测位于哪里，连接键指明统计值属于哪个观测，权重规则定义观测之间如何关联。只有几何、属性和权重指向同一组地区，空间滞后和 Moran 指数才有明确解释。
+
+
+```{=html}
+<style>
+.operation-path { margin: 16px 0 25px; padding: 14px 16px; background: #edf5f9; border: 1px solid #d6e6ed; border-radius: 9px; }
+.operation-path p { margin: 0; }
+.operation-path ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); padding: 0; gap: 8px; list-style-position: inside; }
+.operation-path li { background: white; border-radius: 6px; padding: 8px; border: 1px solid #cddfe9; transition: background-color .28s, color .28s; }
+.operation-path li[aria-current="step"] { background: #165675; color: white; }
+.path-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.path-controls button { font: inherit; font-size: .88em; padding: 3px 10px; color: #154263; background: white; border: 1px solid #96b8cb; border-radius: 5px; cursor: pointer; }
+.path-controls span { font-size: .85em; }
+.path-picker { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.path-picker button { font: inherit; font-size: .8em; padding: 3px 9px; border: 1px solid #b5cddc; color: #154263; border-radius: 5px; background: white; cursor: pointer; }
+.path-picker button[aria-current="step"] { color: white; background: #165675; border-color: #165675; }
+.path-frames { margin: 12px 0; background: white; border: 1px solid #cddfe9; border-radius: 7px; }
+.path-frame { padding: 12px 15px; min-height: 258px; }
+.path-frame[hidden] { display: none !important; }
+.path-frame:not([hidden]) { animation: path-appear .35s ease-out; }
+.path-frame .path-frame-title { font-weight: 700; color: #154263; }
+.path-frame figure, .path-frame .figure, .path-frame p:has(> img) { margin: 8px 0 0; text-align: center; }
+.path-frame img { display: inline-block; max-width: 100%; height: auto; max-height: 155px; object-fit: contain; }
+.path-frame table { margin-top: 12px; font-size: .85em; }
+.path-frame pre { margin: 8px 0 0; }
+.path-controls button:disabled { opacity: .52; cursor: default; }
+.path-weight-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 14px; font-size: .86em; }
+.path-weight-rules span { background: #eaf3f8; padding: 8px 10px; border-radius: 4px; }
+@keyframes path-appear { from { opacity: .32; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .path-frame:not([hidden]) { animation: none; } }
+</style>
+<script>
+document.querySelectorAll('.operation-path').forEach((path) => {
+  const frames = Array.from(path.querySelectorAll('.path-frame'));
+  const picker = document.createElement('div');
+  picker.className = 'path-picker';
+  const controls = document.createElement('div');
+  controls.className = 'path-controls';
+
+  function button(label, action) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.textContent = label;
+    element.addEventListener('click', action);
+    return element;
+  }
+
+  const previous = button('上一步', () => jump(index - 1));
+  const next = button('下一步', () => jump(index + 1));
+  const play = button('播放动画', toggle);
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  const steps = frames.map((frame, position) => {
+    const name = frame.dataset.step;
+    const step = button(name, () => jump(position));
+    picker.append(step);
+    return step;
+  });
+  controls.append(play, previous, next, status);
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', '选择操作步骤');
+  const stage = path.querySelector('.path-frames');
+  stage.before(picker);
+  stage.after(controls);
+
+  let index = 0;
+  let timer;
+  const delay = 3600;
+
+  function render() {
+    frames.forEach((frame, position) => {
+      const active = position === index;
+      frame.hidden = !active;
+      if (active) steps[position].setAttribute('aria-current', 'step');
+      else steps[position].removeAttribute('aria-current');
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === frames.length - 1;
+    status.textContent = (index + 1) + ' / ' + frames.length;
+    play.textContent = timer !== undefined ? '暂停' :
+      index === frames.length - 1 ? '重播' : index === 0 ? '播放动画' : '继续播放';
+  }
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+
+  function jump(position) {
+    stop();
+    index = position;
+    render();
+  }
+
+  function toggle() {
+    if (timer !== undefined) {
+      stop();
+    } else {
+      if (index === frames.length - 1) index = 0;
+      timer = window.setInterval(() => {
+        index += 1;
+        if (index === frames.length - 1) stop();
+        render();
+      }, delay);
+    }
+    render();
+  }
+
+  render();
+});
+</script>
+```
